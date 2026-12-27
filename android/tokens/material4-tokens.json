@@ -14,8 +14,13 @@
     "chip": "pill"
   },
   "motion": {
+    "unified_physics": true,
     "rotary_damping": 0.82,
     "low_spec_disable_blur": true,
     "low_spec_disable_shadows": true
+  },
+  "accessibility": {
+    "min_contrast_ratio": 4.5,
+    "scalable_type": true
   }
 }

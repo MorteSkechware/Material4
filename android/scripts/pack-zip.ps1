@@ -1,5 +1,5 @@
 $root = Split-Path -Parent $PSScriptRoot
-$outZip = Join-Path (Split-Path -Parent $root) "material4-dev-upgrade.zip"
+$outZip = Join-Path (Split-Path -Parent $root) "material4-dev-upgrade-v1.1.0.zip"
 $staging = Join-Path ([System.IO.Path]::GetTempPath()) "material4-dev-upgrade"
 if (Test-Path $outZip) { Remove-Item $outZip -Force }
 if (Test-Path $staging) { Remove-Item $staging -Recurse -Force }

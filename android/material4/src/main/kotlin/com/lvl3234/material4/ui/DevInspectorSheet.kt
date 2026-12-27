@@ -28,7 +28,7 @@ import com.lvl3234.material4.state.DeviceTierConfig
 /** Inspetor em bottom sheet. Aparece só com o modo dev ativo e o inspetor aberto. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DevInspectorSheet(tier: DeviceTierConfig) {
+fun DevInspectorSheet(tierConfig: DeviceTierConfig) {
     val enabled by DevModeController.isEnabled.collectAsState()
     val open by DevModeController.inspectorSheetOpen.collectAsState()
     if (!enabled || !open) return
@@ -38,14 +38,14 @@ fun DevInspectorSheet(tier: DeviceTierConfig) {
         shape = Material4Tokens.SheetShape,
         containerColor = Material4Tokens.SurfaceContainer
     ) {
-        DevInspectorContent(enabled, tier, DevModeController::setEnabled)
+        DevInspectorContent(enabled, tierConfig, DevModeController::setEnabled)
     }
 }
 
 @Composable
 internal fun DevInspectorContent(
     enabled: Boolean,
-    tier: DeviceTierConfig,
+    tierConfig: DeviceTierConfig,
     onEnabledChange: (Boolean) -> Unit
 ) {
     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 24.dp)) {
@@ -64,12 +64,12 @@ internal fun DevInspectorContent(
         HorizontalDivider()
 
         val onOff = @Composable { on: Boolean -> stringResource(if (on) R.string.m4_on else R.string.m4_off) }
-        val tierName = if (tier.isLowSpec) R.string.m4_inspector_tier_low else R.string.m4_inspector_tier_full
+        val tierName = if (tierConfig.isLowSpec) R.string.m4_inspector_tier_low else R.string.m4_inspector_tier_full
         InfoRow(stringResource(R.string.m4_inspector_theme), Material4Tokens.ThemeName)
         InfoRow(stringResource(R.string.m4_inspector_tier), stringResource(tierName))
-        InfoRow(stringResource(R.string.m4_inspector_blur), onOff(tier.enableBlur))
-        InfoRow(stringResource(R.string.m4_inspector_shadows), onOff(tier.enableDynamicShadows))
-        InfoRow(stringResource(R.string.m4_inspector_dock_items), tier.maxVisibleDockItems.toString())
+        InfoRow(stringResource(R.string.m4_inspector_blur), onOff(tierConfig.enableBlur))
+        InfoRow(stringResource(R.string.m4_inspector_shadows), onOff(tierConfig.enableDynamicShadows))
+        InfoRow(stringResource(R.string.m4_inspector_dock_items), tierConfig.maxVisibleDockItems.toString())
     }
 }
 

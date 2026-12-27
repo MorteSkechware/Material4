@@ -1,5 +1,8 @@
 package com.lvl3234.material4.ui
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.SpringSpec
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -20,6 +23,9 @@ object Material4Tokens {
 
     val SheetShape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
     const val RotaryDamping = 0.82f
+
+    /** Mola única dos movimentos do Material 4 (unified_physics). */
+    fun <T> motion(): SpringSpec<T> = spring(RotaryDamping, Spring.StiffnessMediumLow)
 }
 
 // Cores de texto: não estão no JSON, foram escolhidas pelo contraste com as cores acima.

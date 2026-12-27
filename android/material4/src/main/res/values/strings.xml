@@ -7,7 +7,7 @@
     <string name="m4_inspector_dev_mode">Modo dev</string>
     <string name="m4_inspector_theme">Tema</string>
     <string name="m4_inspector_tier">Perfil do aparelho</string>
-    <string name="m4_inspector_tier_low">Leve</string>
+    <string name="m4_inspector_tier_low">Reduzido</string>
     <string name="m4_inspector_tier_full">Completo</string>
     <string name="m4_inspector_blur">Desfoque</string>
     <string name="m4_inspector_shadows">Sombras</string>
@@ -17,4 +17,6 @@
     <string name="m4_dock_close">Fechar dock</string>
     <string name="m4_dock_next">Próximo app</string>
     <string name="m4_dock_previous">App anterior</string>
+    <string name="m4_notification_dev">Alerta de dev</string>
+    <string name="m4_notification_dismiss">Dispensar: %1$s</string>
 </resources>

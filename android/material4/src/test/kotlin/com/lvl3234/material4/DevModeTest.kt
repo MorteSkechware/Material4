@@ -45,6 +45,7 @@ class DevModeTest {
         assertFalse(full.isLowSpec)
         assertTrue(full.enableBlur && full.enableDynamicShadows)
         assertEquals(10, full.maxVisibleDockItems)
+        assertEquals(full, DevModeController.tierConfig.value)
     }
 
     @Test

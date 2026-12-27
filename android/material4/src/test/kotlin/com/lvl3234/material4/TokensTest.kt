@@ -35,14 +35,15 @@ class TokensTest {
     }
 
     @Test
-    fun `textos tem contraste de pelo menos 4,5`() {
+    fun `textos tem contraste minimo definido no JSON`() {
+        val minimum = json.getJSONObject("accessibility").getDouble("min_contrast_ratio").toFloat()
         val surfaces = with(Material4Tokens) { listOf(Surface, SurfaceContainer, SurfaceElevated) }
         surfaces.forEach {
-            assertTrue(contrast(TextPrimary, it) >= 4.5f)
-            assertTrue(contrast(TextSecondary, it) >= 4.5f)
+            assertTrue(contrast(TextPrimary, it) >= minimum)
+            assertTrue(contrast(TextSecondary, it) >= minimum)
         }
-        assertTrue(contrast(OnPrimary, Material4Tokens.Primary) >= 4.5f)
-        assertTrue(contrast(OnSecondary, Material4Tokens.Secondary) >= 4.5f)
+        assertTrue(contrast(OnPrimary, Material4Tokens.Primary) >= minimum)
+        assertTrue(contrast(OnSecondary, Material4Tokens.Secondary) >= minimum)
     }
 
     private fun contrast(a: Color, b: Color): Float {

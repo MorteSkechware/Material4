@@ -48,7 +48,7 @@ class ComponentsTest {
                 visible = visible,
                 apps = apps,
                 enteringFromBottom = true,
-                lowSpecMode = lowSpec,
+                tierConfig = DevModeController.detectDeviceTier(if (lowSpec) 2048 else 8192, 35),
                 onSelectApp = { selected += it.label },
                 onDismiss = { visible = false },
                 icon = {}
@@ -100,6 +100,29 @@ class ComponentsTest {
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.waitForIdle()
         assertEquals(false, visible)
+    }
+
+    @Test
+    fun `capsula abre ao tocar e o x so dispensa`() {
+        val opened = mutableListOf<String>()
+        val dismissed = mutableListOf<String>()
+        compose.setContent {
+            Material4Theme {
+                NotificationCapsule(
+                    item = M4NotificationItem("42", "Backup", "Concluído"),
+                    tierConfig = DevModeController.tierConfig.value,
+                    onOpen = { opened += it.id },
+                    onDismiss = { dismissed += it }
+                )
+            }
+        }
+        compose.onNodeWithContentDescription("Dispensar: Backup").performClick()
+        assertEquals(listOf("42"), dismissed)
+        assertTrue(opened.isEmpty())
+
+        compose.onNodeWithText("Backup").performClick()
+        assertEquals(listOf("42"), opened)
+        assertEquals(1, dismissed.size)
     }
 
     @Test

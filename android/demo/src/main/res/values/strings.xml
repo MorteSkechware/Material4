@@ -6,4 +6,8 @@
     <string name="demo_open_dock">Abrir dock de apps</string>
     <string name="demo_open_dock_top">Abrir dock pelo topo</string>
     <string name="demo_open_inspector">Abrir inspetor</string>
+    <string name="demo_notice_title">Seus apps em um giro</string>
+    <string name="demo_notice_body">Toque para abrir o dock ou no × para dispensar.</string>
+    <string name="demo_dev_notice_title">Modo dev ativo</string>
+    <string name="demo_dev_notice_body">Toque para ver o perfil do aparelho no inspetor.</string>
 </resources>

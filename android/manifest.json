@@ -1,6 +1,6 @@
 {
   "name": "Material 4 Dev Upgrade",
-  "version": "1.0.0-concept",
+  "version": "1.1.0-lean",
   "base": "custom-ui-system",
   "targets": {
     "android_min_sdk": 24,
@@ -12,6 +12,8 @@
     "quick_settings_tile": true,
     "bottom_sheet_inspector": true,
     "rotary_circular_dock": true,
-    "directional_screen_transitions": true
+    "directional_screen_transitions": true,
+    "dynamic_focus_label": true,
+    "solid_low_spec_fallback": true
   }
 }

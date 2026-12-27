@@ -28,11 +28,14 @@ object DevModeController {
     private val _inspectorSheetOpen = MutableStateFlow(false)
     val inspectorSheetOpen: StateFlow<Boolean> = _inspectorSheetOpen.asStateFlow()
 
+    private val _tierConfig = MutableStateFlow(tierFor(lowSpec = false))
+    val tierConfig: StateFlow<DeviceTierConfig> = _tierConfig.asStateFlow()
+
     private val _rotaryDockOpen = MutableStateFlow(false)
     val rotaryDockOpen: StateFlow<Boolean> = _rotaryDockOpen.asStateFlow()
 
     /**
-     * Restaura o estado salvo. O sistema pode iniciar o processo só para mostrar o tile,
+     * Restaura o estado salvo e detecta o perfil do aparelho. O sistema pode iniciar o processo só para mostrar o tile,
      * por isso tanto o tile quanto a Activity chamam esta função. Repetir a chamada não tem efeito.
      */
     fun init(context: Context) {
@@ -40,6 +43,10 @@ object DevModeController {
         val stored = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         prefs = stored
         _isEnabled.value = stored.getBoolean(KEY_ENABLED, false)
+
+        val memory = ActivityManager.MemoryInfo()
+        (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).getMemoryInfo(memory)
+        detectDeviceTier((memory.totalMem / (1024 * 1024)).toInt(), Build.VERSION.SDK_INT)
     }
 
     fun setEnabled(enabled: Boolean) {
@@ -62,20 +69,17 @@ object DevModeController {
         _rotaryDockOpen.value = open
     }
 
+    /** Calcula o perfil do aparelho e o publica em [tierConfig]. */
     fun detectDeviceTier(ramMb: Int, sdkInt: Int): DeviceTierConfig {
-        val lowSpec = ramMb <= 4096 || sdkInt < 31
-        return DeviceTierConfig(
-            isLowSpec = lowSpec,
-            enableBlur = !lowSpec,
-            enableDynamicShadows = !lowSpec,
-            maxVisibleDockItems = if (lowSpec) 6 else 10
-        )
+        val config = tierFor(lowSpec = ramMb <= 4096 || sdkInt < 31)
+        _tierConfig.value = config
+        return config
     }
 
-    fun detectDeviceTier(context: Context): DeviceTierConfig {
-        val memory = ActivityManager.MemoryInfo()
-        val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-        manager.getMemoryInfo(memory)
-        return detectDeviceTier((memory.totalMem / (1024 * 1024)).toInt(), Build.VERSION.SDK_INT)
-    }
+    private fun tierFor(lowSpec: Boolean) = DeviceTierConfig(
+        isLowSpec = lowSpec,
+        enableBlur = !lowSpec,
+        enableDynamicShadows = !lowSpec,
+        maxVisibleDockItems = if (lowSpec) 6 else 10
+    )
 }

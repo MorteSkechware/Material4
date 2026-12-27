@@ -1,5 +1,6 @@
 package com.lvl3234.material4.demo
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,7 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -40,6 +40,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lvl3234.material4.state.DevModeController
 import com.lvl3234.material4.ui.DevInspectorSheet
 import com.lvl3234.material4.ui.DockAppItem
+import com.lvl3234.material4.ui.M4NotificationItem
+import com.lvl3234.material4.ui.NotificationCapsule
 import com.lvl3234.material4.ui.RotaryAppDockSheet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -47,10 +49,11 @@ import kotlinx.coroutines.withContext
 @Composable
 fun DemoScreen() {
     val context = LocalContext.current
-    val tier = remember { DevModeController.detectDeviceTier(context) }
+    val tier by DevModeController.tierConfig.collectAsStateWithLifecycle()
     val devMode by DevModeController.isEnabled.collectAsStateWithLifecycle()
     val dockOpen by DevModeController.rotaryDockOpen.collectAsStateWithLifecycle()
     var fromBottom by rememberSaveable { mutableStateOf(true) }
+    var dismissed by rememberSaveable { mutableStateOf(emptyList<String>()) }
     val apps by produceState(emptyList<DockAppItem>()) {
         value = withContext(Dispatchers.IO) { loadInstalledApps(context) }
     }
@@ -92,6 +95,16 @@ fun DemoScreen() {
                     Switch(checked = devMode, onCheckedChange = null)
                 }
             }
+            demoNotifications().forEach { item ->
+                AnimatedVisibility(item.id !in dismissed && (devMode || !item.isDevAlert)) {
+                    NotificationCapsule(
+                        item = item,
+                        tierConfig = tier,
+                        onOpen = { if (it.isDevAlert) DevModeController.setInspectorSheetOpen(true) else openDock(true) },
+                        onDismiss = { dismissed = dismissed + it }
+                    )
+                }
+            }
             Button(onClick = { openDock(true) }, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.demo_open_dock))
             }
@@ -110,8 +123,7 @@ fun DemoScreen() {
             visible = dockOpen,
             apps = apps,
             enteringFromBottom = fromBottom,
-            lowSpecMode = tier.isLowSpec,
-            maxVisibleItems = tier.maxVisibleDockItems,
+            tierConfig = tier,
             onSelectApp = { app ->
                 DevModeController.setRotaryDockOpen(false)
                 context.packageManager.getLaunchIntentForPackage(app.packageName)?.let(context::startActivity)
@@ -122,6 +134,15 @@ fun DemoScreen() {
         DevInspectorSheet(tier)
     }
 }
+
+@Composable
+private fun demoNotifications() = listOf(
+    M4NotificationItem("dock", stringResource(R.string.demo_notice_title), stringResource(R.string.demo_notice_body)),
+    M4NotificationItem(
+        "dev", stringResource(R.string.demo_dev_notice_title), stringResource(R.string.demo_dev_notice_body),
+        isDevAlert = true
+    )
+)
 
 @Composable
 private fun AppIcon(app: DockAppItem) {

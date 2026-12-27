@@ -3,8 +3,6 @@ package com.lvl3234.material4.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -49,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.lvl3234.material4.R
+import com.lvl3234.material4.state.DeviceTierConfig
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -76,15 +75,13 @@ fun RotaryAppDockSheet(
     visible: Boolean,
     apps: List<DockAppItem>,
     enteringFromBottom: Boolean,
-    lowSpecMode: Boolean,
+    tierConfig: DeviceTierConfig,
     onSelectApp: (DockAppItem) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
-    maxVisibleItems: Int = if (lowSpecMode) 6 else 10,
     icon: @Composable (DockAppItem) -> Unit = { DockInitial(it) }
 ) {
     val direction = if (enteringFromBottom) 1 else -1
-    val slide = spring<IntOffset>(Material4Tokens.RotaryDamping, Spring.StiffnessMediumLow)
 
     BackHandler(enabled = visible, onBack = onDismiss)
 
@@ -105,10 +102,10 @@ fun RotaryAppDockSheet(
         AnimatedVisibility(
             visible = visible,
             modifier = Modifier.align(if (enteringFromBottom) Alignment.BottomCenter else Alignment.TopCenter),
-            enter = slideInVertically(slide) { it * direction } + fadeIn(),
-            exit = slideOutVertically { it * direction } + fadeOut()
+            enter = slideInVertically(Material4Tokens.motion()) { it * direction } + fadeIn(),
+            exit = slideOutVertically(Material4Tokens.motion()) { it * direction } + fadeOut()
         ) {
-            RotaryWheel(apps, maxVisibleItems, lowSpecMode, onSelectApp, icon)
+            RotaryWheel(apps, tierConfig, onSelectApp, icon)
         }
     }
 }
@@ -116,8 +113,7 @@ fun RotaryAppDockSheet(
 @Composable
 private fun RotaryWheel(
     apps: List<DockAppItem>,
-    maxVisibleItems: Int,
-    lowSpecMode: Boolean,
+    tierConfig: DeviceTierConfig,
     onSelectApp: (DockAppItem) -> Unit,
     icon: @Composable (DockAppItem) -> Unit
 ) {
@@ -126,12 +122,12 @@ private fun RotaryWheel(
     // Posição em unidades de app: 2f deixa o terceiro app no topo.
     val position = remember { Animatable(0f) }
     val focused by remember(apps) { derivedStateOf { apps[position.value.roundToInt().mod(apps.size)] } }
-    val slotCount = minOf(apps.size, maxVisibleItems)
+    val slotCount = minOf(apps.size, tierConfig.maxVisibleDockItems)
     val degreesPerApp = 360f / slotCount
 
     fun settle(target: Int) {
         scope.launch {
-            position.animateTo(target.toFloat(), spring(Material4Tokens.RotaryDamping, Spring.StiffnessLow))
+            position.animateTo(target.toFloat(), Material4Tokens.motion())
         }
     }
 
@@ -206,7 +202,7 @@ private fun RotaryWheel(
                         onClick = { onSelectApp(app) },
                         shape = CircleShape,
                         color = Material4Tokens.SurfaceElevated,
-                        shadowElevation = if (lowSpecMode) 0.dp else 6.dp,
+                        shadowElevation = if (tierConfig.enableDynamicShadows) 6.dp else 0.dp,
                         modifier = Modifier
                             .offset {
                                 val rad = Math.toRadians(angle().toDouble())
@@ -214,7 +210,7 @@ private fun RotaryWheel(
                                 IntOffset((sin(rad) * r).roundToInt(), (-cos(rad) * r).roundToInt())
                             }
                             .graphicsLayer {
-                                if (!lowSpecMode) {
+                                if (!tierConfig.isLowSpec) {
                                     val degrees = angle()
                                     val height = ((cos(Math.toRadians(degrees.toDouble())) + 1) / 2).toFloat()
                                     alpha = 0.45f + 0.55f * height

@@ -1,6 +1,6 @@
 # Material 4 para Android
 
-Conceito do modo dev em Kotlin e Jetpack Compose: tile nas Configurações rápidas, inspetor em bottom sheet e dock circular de apps. Funciona do Android 7 (API 24) em diante.
+Conceito do modo dev em Kotlin e Jetpack Compose: tile nas Configurações rápidas, inspetor em bottom sheet, dock circular de apps e cápsula de notificação. Funciona do Android 7 (API 24) em diante.
 
 ## Como rodar
 
@@ -21,7 +21,7 @@ tokens/material4-tokens.json   Tema material4-dark-neon
 material4/                     Biblioteca
   state/DevModeController.kt     Estado do modo dev e perfil do aparelho
   systemui/DevModeTileService.kt Tile das Configurações rápidas
-  ui/                            Tema, dock e inspetor
+  ui/                            Tema, dock, inspetor e cápsula de notificação
 demo/                          App de demonstração
 scripts/pack-zip.ps1           Gera o zip do pacote (Windows)
 ```
@@ -32,19 +32,25 @@ Ao mudar uma cor no JSON, mude também em `ui/Material4Theme.kt`. Um teste falha
 
 ```kotlin
 DevModeController.init(this)              // no onCreate da Activity
-val tier = DevModeController.detectDeviceTier(this)
 
 Material4Theme {
+    val tierConfig by DevModeController.tierConfig.collectAsState()
     RotaryAppDockSheet(
         visible = dockOpen,
         apps = apps,
         enteringFromBottom = true,        // false entra pelo topo
-        lowSpecMode = tier.isLowSpec,
+        tierConfig = tierConfig,
         onSelectApp = { /* abrir */ },
         onDismiss = { DevModeController.setRotaryDockOpen(false) }
     )
-    DevInspectorSheet(tier)
+    NotificationCapsule(
+        item = M4NotificationItem("1", "Backup concluído", "12 projetos salvos."),
+        tierConfig = tierConfig,
+        onOpen = { /* abrir */ },
+        onDismiss = { id -> /* remover da lista */ }
+    )
+    DevInspectorSheet(tierConfig)
 }
 ```
 
-Aparelhos com até 4 GB de RAM ou Android anterior ao 12 usam o perfil leve: sem desfoque, sem sombras e com até 6 apps visíveis no dock, em vez de 10.
+Aparelhos com até 4 GB de RAM ou Android anterior ao 12 usam o perfil reduzido: sem desfoque, sem sombras e com até 6 apps visíveis no dock, em vez de 10.
