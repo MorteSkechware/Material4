@@ -1,0 +1,118 @@
+package com.lvl3234.material4.ui
+
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
+import com.lvl3234.material4.state.DevModeController
+import kotlin.math.cos
+import kotlin.math.sin
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w360dp-h740dp-xhdpi")
+class ComponentsTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private val apps = List(12) { DockAppItem("app.$it", "App $it") }
+    private var visible by mutableStateOf(true)
+    private val selected = mutableListOf<String>()
+
+    @After
+    fun reset() = DevModeController.setEnabled(false)
+
+    private fun showDock(lowSpec: Boolean = false) = compose.setContent {
+        Material4Theme {
+            RotaryAppDockSheet(
+                visible = visible,
+                apps = apps,
+                enteringFromBottom = true,
+                lowSpecMode = lowSpec,
+                onSelectApp = { selected += it.label },
+                onDismiss = { visible = false },
+                icon = {}
+            )
+        }
+    }
+
+    /** Arrasta em arco, no sentido anti-horário, em volta do centro da roda. */
+    private fun rotate(degrees: Int) = compose.onRoot().performTouchInput {
+        val center = Offset(width / 2f, height - 16.dp.toPx() - (328.dp.toPx() / 2f))
+        val radius = 100.dp.toPx()
+        fun at(angle: Int): Offset {
+            val rad = Math.toRadians(angle.toDouble())
+            return center + Offset((cos(rad) * radius).toFloat(), (sin(rad) * radius).toFloat())
+        }
+        down(at(0))
+        for (angle in 0..degrees step 4) moveTo(at(-angle), delayMillis = 16)
+        repeat(4) { advanceEventTime(100); moveTo(at(-degrees)) }
+        up()
+    }
+
+    @Test
+    fun `girar mais de meia volta troca o app em foco e nao fecha o dock`() {
+        showDock()
+        compose.onNode(hasText("App 0")).assertIsDisplayed()
+        rotate(180)
+        compose.waitForIdle()
+        assertTrue(visible)
+        compose.onNodeWithText("App 0").assertDoesNotExist()
+        compose.onNodeWithText("App 5").assertIsDisplayed()
+    }
+
+    @Test
+    fun `toque abre o app`() {
+        showDock(lowSpec = true)
+        compose.onNodeWithContentDescription("App 1").performClick()
+        assertEquals(listOf("App 1"), selected)
+    }
+
+    @Test
+    fun `tocar fora e voltar fecham o dock`() {
+        showDock()
+        compose.onRoot().performTouchInput { click(Offset(width / 2f, 40f)) }
+        compose.waitForIdle()
+        assertEquals(false, visible)
+
+        visible = true
+        compose.waitForIdle()
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+        assertEquals(false, visible)
+    }
+
+    @Test
+    fun `inspetor aparece so com o modo dev ativo`() {
+        val tier = DevModeController.detectDeviceTier(8192, 35)
+        compose.setContent { Material4Theme { DevInspectorSheet(tier) } }
+        compose.onNodeWithText("Inspetor do Material 4").assertDoesNotExist()
+
+        DevModeController.setEnabled(true)
+        DevModeController.setInspectorSheetOpen(true)
+        compose.onNodeWithText("Inspetor do Material 4").assertIsDisplayed()
+
+        compose.onNodeWithText("Modo dev").performClick()
+        compose.onNodeWithText("Inspetor do Material 4").assertDoesNotExist()
+    }
+}

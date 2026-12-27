@@ -1,0 +1,52 @@
+package com.lvl3234.material4.ui
+
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+
+/** Valores de tokens/material4-tokens.json. Um teste falha se os dois divergirem. */
+object Material4Tokens {
+    const val ThemeName = "material4-dark-neon"
+
+    val Surface = Color(0xFF0E1117)
+    val SurfaceContainer = Color(0xFF161B26)
+    val SurfaceElevated = Color(0xFF1F2736)
+    val Primary = Color(0xFF2EE6A6)
+    val Secondary = Color(0xFF7C5CFF)
+    val Outline = Color(0xFF2E3A52)
+
+    val SheetShape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
+    const val RotaryDamping = 0.82f
+}
+
+// Cores de texto: não estão no JSON, foram escolhidas pelo contraste com as cores acima.
+internal val TextPrimary = Color(0xFFF1F5F9)
+internal val TextSecondary = Color(0xFF94A3B8)
+internal val OnPrimary = Color(0xFF061018)
+internal val OnSecondary = Color(0xFF000000)
+
+private val DarkNeon = darkColorScheme(
+    primary = Material4Tokens.Primary,
+    onPrimary = OnPrimary,
+    secondary = Material4Tokens.Secondary,
+    onSecondary = OnSecondary,
+    background = Material4Tokens.Surface,
+    onBackground = TextPrimary,
+    surface = Material4Tokens.Surface,
+    onSurface = TextPrimary,
+    onSurfaceVariant = TextSecondary,
+    surfaceContainerLow = Material4Tokens.SurfaceContainer,
+    surfaceContainer = Material4Tokens.SurfaceContainer,
+    surfaceContainerHigh = Material4Tokens.SurfaceElevated,
+    surfaceContainerHighest = Material4Tokens.SurfaceElevated,
+    outline = Material4Tokens.Outline,
+    outlineVariant = Material4Tokens.Outline
+)
+
+@Composable
+fun Material4Theme(content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = DarkNeon, content = content)
+}

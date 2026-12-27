@@ -1,0 +1,86 @@
+package com.lvl3234.material4.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import com.lvl3234.material4.R
+import com.lvl3234.material4.state.DevModeController
+import com.lvl3234.material4.state.DeviceTierConfig
+
+/** Inspetor em bottom sheet. Aparece só com o modo dev ativo e o inspetor aberto. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DevInspectorSheet(tier: DeviceTierConfig) {
+    val enabled by DevModeController.isEnabled.collectAsState()
+    val open by DevModeController.inspectorSheetOpen.collectAsState()
+    if (!enabled || !open) return
+
+    ModalBottomSheet(
+        onDismissRequest = { DevModeController.setInspectorSheetOpen(false) },
+        shape = Material4Tokens.SheetShape,
+        containerColor = Material4Tokens.SurfaceContainer
+    ) {
+        DevInspectorContent(enabled, tier, DevModeController::setEnabled)
+    }
+}
+
+@Composable
+internal fun DevInspectorContent(
+    enabled: Boolean,
+    tier: DeviceTierConfig,
+    onEnabledChange: (Boolean) -> Unit
+) {
+    Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 24.dp)) {
+        Text(stringResource(R.string.m4_inspector_title), style = MaterialTheme.typography.titleLarge)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .toggleable(enabled, role = Role.Switch, onValueChange = onEnabledChange),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(stringResource(R.string.m4_inspector_dev_mode))
+            Switch(checked = enabled, onCheckedChange = null)
+        }
+        HorizontalDivider()
+
+        val onOff = @Composable { on: Boolean -> stringResource(if (on) R.string.m4_on else R.string.m4_off) }
+        val tierName = if (tier.isLowSpec) R.string.m4_inspector_tier_low else R.string.m4_inspector_tier_full
+        InfoRow(stringResource(R.string.m4_inspector_theme), Material4Tokens.ThemeName)
+        InfoRow(stringResource(R.string.m4_inspector_tier), stringResource(tierName))
+        InfoRow(stringResource(R.string.m4_inspector_blur), onOff(tier.enableBlur))
+        InfoRow(stringResource(R.string.m4_inspector_shadows), onOff(tier.enableDynamicShadows))
+        InfoRow(stringResource(R.string.m4_inspector_dock_items), tier.maxVisibleDockItems.toString())
+    }
+}
+
+@Composable
+private fun InfoRow(label: String, value: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value)
+    }
+}
