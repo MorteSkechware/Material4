@@ -1,0 +1,13 @@
+{
+  "name": "material4-desempenho",
+  "private": true,
+  "description": "Medição de desempenho do Material 4 em uso contínuo",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "medir": "node medir.js",
+    "test": "node --test --test-concurrency=1 teste/*.prova.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
