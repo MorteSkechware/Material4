@@ -11,9 +11,9 @@ Estou construindo o **Material 4**, um design system vivo e altamente customizá
 3. **Módulo Ad-Blocker / Filtro de Rede** (`src/core/ad-blocker.js`) para bloquear domínios externos de anúncios/rastreadores e permitir controle de monetização nativa.
 4. **Estética padrão:** Modo escuro (dark mode), cards bem arredondados, acentos vibrantes (verde menta, turquesa, azul, roxo) e performance leve.
 
-**O que quero que você faça no upgrade:**
-- [ ] Expandir `src/tokens/tokens.json` e `token-engine.js` para suportar múltiplos temas/presets (ex: Dark Mint, Cyberpunk RGB, Minimal Light) e exportação/importação de JSON.
-- [ ] Criar mais componentes em `src/components/m4-components.css` (modais, tabs, switches, snackbars, tabelas de dados, skeleton loaders).
-- [ ] Melhorar `src/core/ad-blocker.js` com regras dinâmicas (whitelist/blacklist editável pelo Dashboard) e contador de requisições bloqueadas.
-- [ ] Adicionar uma aba no Dashboard para **testar endpoints de API** e salvar configurações no `localStorage`.
-- [ ] Manter o código limpo, sem dependências pesadas e pronto para rodar tanto na Web quanto em WebView (Android/Sketchware Pro).
+**Upgrade da v0.2 (concluído):**
+- [x] Expandir `src/tokens/tokens.json` e `token-engine.js` para suportar múltiplos temas/presets (ex: Dark Mint, Cyberpunk RGB, Minimal Light) e exportação/importação de JSON.
+- [x] Criar mais componentes em `src/components/m4-components.css` (modais, tabs, switches, snackbars, tabelas de dados, skeleton loaders).
+- [x] Melhorar `src/core/ad-blocker.js` com regras dinâmicas (whitelist/blacklist editável pelo Dashboard) e contador de requisições bloqueadas.
+- [x] Adicionar uma aba no Dashboard para **testar endpoints de API** e salvar configurações no `localStorage`.
+- [x] Manter o código limpo, sem dependências pesadas e pronto para rodar tanto na Web quanto em WebView (Android/Sketchware Pro).

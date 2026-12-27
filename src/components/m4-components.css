@@ -182,7 +182,8 @@ button, input, select, textarea { font: inherit; }
 }
 
 /* Campos */
-.m4-field { display: grid; gap: 6px; min-width: 0; }
+.m4-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; }
+.m4-field input[type='file'] { width: 100%; }
 .m4-field > label, .m4-label { color: var(--m4-color-textSecondary); font-size: 0.93em; }
 
 .m4-input {
@@ -374,6 +375,7 @@ textarea.m4-input { resize: vertical; font: 14px/1.5 var(--m4-font-mono); }
 
 @media (max-width: 480px) {
   .m4-container { padding-left: 16px; padding-right: 16px; }
+  .m4-table th, .m4-table td { padding: 10px 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

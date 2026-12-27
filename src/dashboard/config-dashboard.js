@@ -82,7 +82,7 @@
   function renderColorInputs(colors) {
     Object.keys(colors).forEach((key) => {
       if (!colorInputs.has(key)) {
-        const input = el('input', { type: 'color', className: 'm4-color' });
+        const input = el('input', { id: `color-${key}`, type: 'color', className: 'm4-color' });
         const value = el('code');
         const label = el('label', { className: 'dash-color' }, input, el('span', {}, COLOR_LABELS[key] || key, value));
         input.addEventListener('input', () => engine.updateColor(key, input.value));
@@ -101,12 +101,11 @@
   }
 
   const sizeInputs = [
-    { label: 'Raio pequeno (campos)', max: 24, get: (t) => t.radius.sm, set: (v) => engine.updateRadius('sm', v) },
-    { label: 'Raio médio (tabelas)', max: 32, get: (t) => t.radius.md, set: (v) => engine.updateRadius('md', v) },
-    { label: 'Raio grande (cards)', max: 40, get: (t) => t.radius.lg, set: (v) => engine.updateRadius('lg', v) },
-    { label: 'Tamanho do texto', min: 13, max: 20, get: (t) => t.typography.baseSize, set: (v) => engine.updateFontSize(v) }
-  ].map(({ label, min = 0, max, get, set }, index) => {
-    const id = `size-${index}`;
+    { id: 'radius-sm', label: 'Raio pequeno (campos)', max: 24, get: (t) => t.radius.sm, set: (v) => engine.updateRadius('sm', v) },
+    { id: 'radius-md', label: 'Raio médio (tabelas)', max: 32, get: (t) => t.radius.md, set: (v) => engine.updateRadius('md', v) },
+    { id: 'radius-lg', label: 'Raio grande (cards)', max: 40, get: (t) => t.radius.lg, set: (v) => engine.updateRadius('lg', v) },
+    { id: 'font-size', label: 'Tamanho do texto', min: 13, max: 20, get: (t) => t.typography.baseSize, set: (v) => engine.updateFontSize(v) }
+  ].map(({ id, label, min = 0, max, get, set }) => {
     const value = el('span', { className: 'm4-muted' });
     const input = el('input', { id, type: 'range', className: 'm4-range', min, max });
     input.addEventListener('input', () => set(`${input.value}px`));
@@ -226,7 +225,7 @@
     $('recentList').replaceChildren(
       ...(blocker.recent.length
         ? blocker.recent.map(({ host, time }) =>
-            el('li', {}, el('span', { textContent: host }), el('span', { className: 'm4-muted', textContent: new Date(time).toLocaleTimeString('pt-BR') }))
+            el('li', {}, el('span', { textContent: host }), el('time', { className: 'm4-muted', textContent: new Date(time).toLocaleTimeString('pt-BR') }))
           )
         : [emptyItem('Nenhum bloqueio desde que a página abriu.')])
     );

@@ -122,7 +122,7 @@
         <span class="m4-skeleton m4-skeleton-block" aria-hidden="true"></span>
       </div>
 
-      <div class="m4-card m4-stack">
+      <div class="m4-card m4-stack dash-wide">
         <h2>Tabela de dados</h2>
         <p class="m4-muted">Cores do tema atual e o contraste de cada uma sobre os cards.</p>
         <div class="m4-table-wrap" tabindex="0" role="region" aria-label="Tabela de cores">
@@ -135,57 +135,61 @@
     </section>
 
     <!-- Filtro de rede -->
-    <section id="panel-filter" role="tabpanel" aria-labelledby="tab-filter" class="m4-grid" hidden>
-      <div class="m4-card m4-stack">
-        <div class="m4-row">
-          <h2>Requisições bloqueadas</h2>
-          <button id="resetCountBtn" type="button" class="m4-btn m4-btn-outline">Zerar</button>
+    <section id="panel-filter" role="tabpanel" aria-labelledby="tab-filter" class="m4-grid dash-halves" hidden>
+      <div class="m4-stack">
+        <div class="m4-card m4-stack">
+          <div class="m4-row">
+            <h2>Requisições bloqueadas</h2>
+            <button id="resetCountBtn" type="button" class="m4-btn m4-btn-outline">Zerar</button>
+          </div>
+          <p id="blockedCount" class="dash-count">0</p>
+          <label class="m4-switch"><input id="filterSwitch" type="checkbox" role="switch" /><span id="filterStatus"></span></label>
+          <div>
+            <h3>Últimos bloqueios</h3>
+            <ul id="recentList" class="dash-list"></ul>
+          </div>
         </div>
-        <p id="blockedCount" class="dash-count">0</p>
-        <label class="m4-switch"><input id="filterSwitch" type="checkbox" role="switch" /><span id="filterStatus"></span></label>
-        <div>
-          <h3>Últimos bloqueios</h3>
-          <ul id="recentList" class="dash-list"></ul>
-        </div>
+
+        <form id="testForm" class="m4-card m4-stack" novalidate>
+          <h2>Testar um endereço</h2>
+          <div class="m4-field">
+            <label for="testUrl">URL</label>
+            <input id="testUrl" class="m4-input" type="url" inputmode="url" autocapitalize="none" spellcheck="false" value="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" />
+          </div>
+          <div><button type="submit" class="m4-btn">Testar</button></div>
+          <p id="testResult" class="m4-muted" role="status">Nada é enviado quando o endereço está liberado.</p>
+        </form>
       </div>
 
-      <form id="testForm" class="m4-card m4-stack" novalidate>
-        <h2>Testar um endereço</h2>
-        <div class="m4-field">
-          <label for="testUrl">URL</label>
-          <input id="testUrl" class="m4-input" type="url" inputmode="url" autocapitalize="none" spellcheck="false" value="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" />
-        </div>
-        <div><button type="submit" class="m4-btn">Testar</button></div>
-        <p id="testResult" class="m4-muted" role="status">Nada é enviado quando o endereço está liberado.</p>
-      </form>
-
-      <div class="m4-card m4-stack">
-        <div>
-          <h2>Blacklist</h2>
-          <p class="m4-muted">Bloqueia o domínio e seus subdomínios.</p>
-        </div>
-        <form class="m4-stack" data-list="blacklist" novalidate>
-          <div class="dash-inline">
-            <input class="m4-input" name="domain" aria-label="Domínio para bloquear" placeholder="anuncios.com" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" />
-            <button type="submit" class="m4-btn">Bloquear</button>
+      <div class="m4-stack">
+        <div class="m4-card m4-stack">
+          <div>
+            <h2>Blacklist</h2>
+            <p class="m4-muted">Bloqueia o domínio e seus subdomínios.</p>
           </div>
-        </form>
-        <ul id="blacklistItems" class="dash-list"></ul>
-        <div><button id="resetRulesBtn" type="button" class="m4-btn m4-btn-outline">Restaurar regras padrão</button></div>
-      </div>
-
-      <div class="m4-card m4-stack">
-        <div>
-          <h2>Whitelist</h2>
-          <p class="m4-muted">Sempre libera, mesmo que esteja na blacklist. Use para os seus parceiros de monetização.</p>
+          <form class="m4-stack" data-list="blacklist" novalidate>
+            <div class="dash-inline">
+              <input class="m4-input" name="domain" aria-label="Domínio para bloquear" placeholder="anuncios.com" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" />
+              <button type="submit" class="m4-btn">Bloquear</button>
+            </div>
+          </form>
+          <ul id="blacklistItems" class="dash-list"></ul>
+          <div><button id="resetRulesBtn" type="button" class="m4-btn m4-btn-outline">Restaurar regras padrão</button></div>
         </div>
-        <form class="m4-stack" data-list="whitelist" novalidate>
-          <div class="dash-inline">
-            <input class="m4-input" name="domain" aria-label="Domínio para liberar" placeholder="parceiro.com" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" />
-            <button type="submit" class="m4-btn">Liberar</button>
+
+        <div class="m4-card m4-stack">
+          <div>
+            <h2>Whitelist</h2>
+            <p class="m4-muted">Sempre libera, mesmo que esteja na blacklist. Use para os seus parceiros de monetização.</p>
           </div>
-        </form>
-        <ul id="whitelistItems" class="dash-list"></ul>
+          <form class="m4-stack" data-list="whitelist" novalidate>
+            <div class="dash-inline">
+              <input class="m4-input" name="domain" aria-label="Domínio para liberar" placeholder="parceiro.com" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" />
+              <button type="submit" class="m4-btn">Liberar</button>
+            </div>
+          </form>
+          <ul id="whitelistItems" class="dash-list"></ul>
+        </div>
       </div>
     </section>
 
