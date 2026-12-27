@@ -10,6 +10,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertRangeInfoEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasText
@@ -167,6 +168,63 @@ class ComponentsTest {
         Snapshot.sendApplyNotifications()
         compose.mainClock.advanceTimeBy(100)
         compose.onNodeWithTag("bar").assertRangeInfoEquals(ProgressBarRangeInfo(0.65f, 0f..1f))
+    }
+
+    @Test
+    fun `botao carregando mantem a largura e ignora toques`() {
+        var loading by mutableStateOf(false)
+        var clicks = 0
+        compose.setContent {
+            Material4Theme { M4Button("Salvar alterações", { clicks++ }, Modifier.testTag("button"), loading = loading) }
+        }
+        val width = compose.onNodeWithTag("button").fetchSemanticsNode().size.width
+        compose.onNodeWithTag("button").performClick()
+
+        compose.mainClock.autoAdvance = false
+        loading = true
+        Snapshot.sendApplyNotifications()
+        compose.mainClock.advanceTimeBy(100)
+        compose.onNodeWithTag("button").assertIsNotEnabled().performClick()
+        assertEquals(1, clicks)
+        assertEquals(width, compose.onNodeWithTag("button").fetchSemanticsNode().size.width)
+        compose.onNodeWithContentDescription("Salvar alterações").assertIsDisplayed()
+    }
+
+    @Test
+    fun `dialogo separa confirmar de cancelar`() {
+        val events = mutableListOf<String>()
+        compose.setContent {
+            Material4Theme {
+                M4ConfirmDialog(
+                    visible = true, title = "Excluir item?", message = "Sem volta.", confirmText = "Excluir",
+                    destructive = true, onConfirm = { events += "sim" }, onDismiss = { events += "não" }
+                )
+            }
+        }
+        compose.onNodeWithText("Excluir").performClick()
+        compose.onNodeWithText("Cancelar").performClick()
+        assertEquals(listOf("sim", "não"), events)
+    }
+
+    @Test
+    fun `gaveta fecha ao tocar fora ou voltar, mas nao ao tocar nela`() {
+        var open by mutableStateOf(true)
+        compose.setContent {
+            Material4Theme { M4GhostDrawer(open, { open = false }) { M4GhostButton("Item", {}) } }
+        }
+        compose.onRoot().performTouchInput { click(Offset(100.dp.toPx(), height / 2f)) }
+        compose.waitForIdle()
+        compose.onNodeWithText("Item").assertIsDisplayed()
+
+        compose.onRoot().performTouchInput { click(Offset(width - 20f, height / 2f)) }
+        compose.waitForIdle()
+        compose.onNodeWithText("Item").assertDoesNotExist()
+
+        open = true
+        compose.waitForIdle()
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+        compose.onNodeWithText("Item").assertDoesNotExist()
     }
 
     @Test

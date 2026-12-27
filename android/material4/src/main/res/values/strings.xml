@@ -21,4 +21,9 @@
     <string name="m4_notification_dismiss">Dispensar: %1$s</string>
     <string name="m4_progress">Progresso: %1$d%%</string>
     <string name="m4_progress_error">Erro em %1$d%%</string>
+    <string name="m4_loading">Carregando</string>
+    <string name="m4_dialog_confirm">Confirmar</string>
+    <string name="m4_dialog_cancel">Cancelar</string>
+    <string name="m4_dialog_ok">Entendi</string>
+    <string name="m4_drawer_close">Fechar gaveta</string>
 </resources>

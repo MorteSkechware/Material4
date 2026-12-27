@@ -1,6 +1,6 @@
 # Material 4 para Android
 
-Conceito do modo dev em Kotlin e Jetpack Compose: tile nas Configurações rápidas, inspetor em bottom sheet, dock circular de apps, cápsula de notificação e indicador de progresso. Funciona do Android 7 (API 24) em diante.
+Conceito do modo dev em Kotlin e Jetpack Compose: tile nas Configurações rápidas, inspetor em bottom sheet, dock circular de apps, cápsula de notificação, indicadores de progresso, botões, diálogos e gaveta lateral. Funciona do Android 7 (API 24) em diante.
 
 ## Como rodar
 
@@ -21,7 +21,7 @@ tokens/material4-tokens.json   Tema material4-dark-neon
 material4/                     Biblioteca
   state/DevModeController.kt     Estado do modo dev e perfil do aparelho
   systemui/DevModeTileService.kt Tile das Configurações rápidas
-  ui/                            Tema, dock, inspetor, cápsula e progresso
+  ui/                            Tema, dock, inspetor, cápsula, progresso, botões, diálogos e gaveta
 demo/                          App de demonstração
 scripts/pack-zip.ps1           Gera o zip do pacote (Windows)
 ```
@@ -52,6 +52,22 @@ Material4Theme {
     AndroidHeadProgress(progress = 0.75f, tierConfig = tierConfig, isError = false)
     DevInspectorSheet(tierConfig)
 }
+```
+
+```kotlin
+M4Button("Salvar", onClick = { /* salvar */ }, loading = saving)
+M4GhostButton("Menu", onClick = { menuOpen = true })
+M4ConfirmDialog(
+    visible = confirming,
+    title = "Excluir item?",
+    message = "Essa ação não poderá ser desfeita.",
+    confirmText = "Excluir",
+    destructive = true,                   // ação em vermelho
+    onConfirm = { /* excluir e fechar */ },
+    onDismiss = { confirming = false }
+)
+// Por cima do conteúdo da tela, como último item de um Box:
+M4GhostDrawer(visible = menuOpen, onDismissRequest = { menuOpen = false }) { /* itens */ }
 ```
 
 Aparelhos com até 4 GB de RAM ou Android anterior ao 12 usam o perfil reduzido: sem desfoque, brilho ou sombras e com até 6 apps visíveis no dock, em vez de 10.

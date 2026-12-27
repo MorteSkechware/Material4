@@ -14,4 +14,11 @@
     <string name="demo_upgrade_title">Atualizando o Material 4</string>
     <string name="demo_upgrade_body">Só uma simulação: nada é instalado.</string>
     <string name="demo_progress_error">Mostrar como erro</string>
+    <string name="demo_open_menu">Abrir gaveta</string>
+    <string name="demo_reset">Reiniciar demonstração</string>
+    <string name="demo_reset_title">Reiniciar a demonstração?</string>
+    <string name="demo_reset_message">Os avisos dispensados voltam e o modo dev é desligado.</string>
+    <string name="demo_reset_confirm">Reiniciar</string>
+    <string name="demo_reset_done_title">Tudo pronto</string>
+    <string name="demo_reset_done_message">A demonstração voltou ao começo.</string>
 </resources>

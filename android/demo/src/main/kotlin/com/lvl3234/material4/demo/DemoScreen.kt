@@ -6,8 +6,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -15,11 +17,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -46,6 +45,12 @@ import com.lvl3234.material4.state.DeviceTierConfig
 import com.lvl3234.material4.ui.AndroidHeadProgress
 import com.lvl3234.material4.ui.DevInspectorSheet
 import com.lvl3234.material4.ui.DockAppItem
+import com.lvl3234.material4.ui.M4Button
+import com.lvl3234.material4.ui.M4ButtonStyle
+import com.lvl3234.material4.ui.M4ConfirmDialog
+import com.lvl3234.material4.ui.M4GhostButton
+import com.lvl3234.material4.ui.M4GhostDrawer
+import com.lvl3234.material4.ui.M4MessageDialog
 import com.lvl3234.material4.ui.M4NotificationItem
 import com.lvl3234.material4.ui.NotificationCapsule
 import com.lvl3234.material4.ui.RotaryAppDockSheet
@@ -62,6 +67,9 @@ fun DemoScreen() {
     val dockOpen by DevModeController.rotaryDockOpen.collectAsStateWithLifecycle()
     var fromBottom by rememberSaveable { mutableStateOf(true) }
     var dismissed by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var menuOpen by rememberSaveable { mutableStateOf(false) }
+    var confirmReset by rememberSaveable { mutableStateOf(false) }
+    var resetDone by rememberSaveable { mutableStateOf(false) }
     val apps by produceState(emptyList<DockAppItem>()) {
         value = withContext(Dispatchers.IO) { loadInstalledApps(context) }
     }
@@ -114,19 +122,52 @@ fun DemoScreen() {
                 }
             }
             UpgradeSample(tier)
-            Button(onClick = { openDock(true) }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.demo_open_dock))
-            }
-            OutlinedButton(onClick = { openDock(false) }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.demo_open_dock_top))
-            }
-            if (devMode) {
-                OutlinedButton(
-                    onClick = { DevModeController.setInspectorSheetOpen(true) },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text(stringResource(R.string.demo_open_inspector)) }
-            }
+            M4Button(stringResource(R.string.demo_open_dock), { openDock(true) }, Modifier.fillMaxWidth())
+            M4GhostButton(stringResource(R.string.demo_open_menu), { menuOpen = true }, Modifier.fillMaxWidth())
         }
+
+        M4GhostDrawer(visible = menuOpen, onDismissRequest = { menuOpen = false }) {
+            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
+            Spacer(Modifier.height(16.dp))
+            M4GhostButton(
+                text = stringResource(R.string.demo_open_dock_top),
+                onClick = { menuOpen = false; openDock(false) },
+                modifier = Modifier.fillMaxWidth()
+            )
+            if (devMode) {
+                M4GhostButton(
+                    text = stringResource(R.string.demo_open_inspector),
+                    onClick = { menuOpen = false; DevModeController.setInspectorSheetOpen(true) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            M4Button(
+                text = stringResource(R.string.demo_reset),
+                onClick = { menuOpen = false; confirmReset = true },
+                modifier = Modifier.fillMaxWidth(),
+                style = M4ButtonStyle.Text
+            )
+        }
+        M4ConfirmDialog(
+            visible = confirmReset,
+            title = stringResource(R.string.demo_reset_title),
+            message = stringResource(R.string.demo_reset_message),
+            confirmText = stringResource(R.string.demo_reset_confirm),
+            destructive = true,
+            onConfirm = {
+                confirmReset = false
+                dismissed = emptyList()
+                DevModeController.setEnabled(false)
+                resetDone = true
+            },
+            onDismiss = { confirmReset = false }
+        )
+        M4MessageDialog(
+            visible = resetDone,
+            title = stringResource(R.string.demo_reset_done_title),
+            message = stringResource(R.string.demo_reset_done_message),
+            onDismiss = { resetDone = false }
+        )
 
         RotaryAppDockSheet(
             visible = dockOpen,
@@ -184,12 +225,12 @@ private fun UpgradeSample(tier: DeviceTierConfig) {
                     upgradeProgress = progress
                 )
             }
-            Button(onClick = ::startUpgrade, enabled = !isUpgrading, modifier = Modifier.fillMaxWidth()) {
-                if (isUpgrading) {
-                    CircularProgressIndicator(Modifier.padding(end = 12.dp).size(20.dp), strokeWidth = 2.dp)
-                }
-                Text(stringResource(R.string.demo_upgrade_start))
-            }
+            M4Button(
+                text = stringResource(R.string.demo_upgrade_start),
+                onClick = ::startUpgrade,
+                modifier = Modifier.fillMaxWidth(),
+                loading = isUpgrading
+            )
             FilterChip(
                 selected = error,
                 onClick = { error = !error },
