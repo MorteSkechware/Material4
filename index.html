@@ -2,65 +2,289 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Material 4 — Config Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Material 4 — Dashboard</title>
+  <link rel="icon" href="data:," />
   <link rel="stylesheet" href="./src/components/m4-components.css" />
+  <link rel="stylesheet" href="./src/dashboard/config-dashboard.css" />
+  <script src="./src/tokens/tokens.js"></script>
+  <script src="./src/core/token-engine.js"></script>
+  <script src="./src/core/ad-blocker.js"></script>
+  <script src="./src/core/settings.js"></script>
+  <script src="./src/core/boot.js"></script>
 </head>
 <body>
   <main class="m4-container">
-    <header class="m4-row" style="margin-bottom: 24px;">
+    <header class="m4-row dash-header">
       <div>
-        <span class="m4-badge">MATERIAL 4 • STARTER v0.1</span>
-        <h1 style="margin: 8px 0 4px;">Dashboard de Configuração</h1>
-        <p class="m4-muted" style="margin: 0;">Tokens dinâmicos em tempo real + Ad-Blocker base + Handoff para o Claude.</p>
+        <span class="m4-badge">Material 4 v0.2</span>
+        <h1>Dashboard de Configuração</h1>
+        <p id="saveStatus" class="m4-muted"></p>
       </div>
-      <button id="exportTokensBtn" class="m4-btn">Exportar Tokens JSON</button>
+      <button id="resetAllBtn" type="button" class="m4-btn m4-btn-outline">Restaurar tudo</button>
     </header>
 
-    <section class="m4-grid">
-      <div class="m4-card">
-        <h2 style="margin-top: 0;">Tema & Tokens</h2>
-        <div class="m4-row">
-          <label for="accentPicker">Cor Principal (Accent)</label>
-          <input id="accentPicker" type="color" value="#00f5a0" />
+    <nav class="dash-nav" aria-label="Seções">
+      <div id="mainTabs" class="m4-tabs" role="tablist">
+        <button id="tab-theme" class="m4-tab" type="button" role="tab" aria-controls="panel-theme" aria-selected="true">Tema</button>
+        <button id="tab-components" class="m4-tab" type="button" role="tab" aria-controls="panel-components" aria-selected="false" tabindex="-1">Componentes</button>
+        <button id="tab-filter" class="m4-tab" type="button" role="tab" aria-controls="panel-filter" aria-selected="false" tabindex="-1">Filtro</button>
+        <button id="tab-api" class="m4-tab" type="button" role="tab" aria-controls="panel-api" aria-selected="false" tabindex="-1">API</button>
+      </div>
+    </nav>
+
+    <!-- Tema -->
+    <section id="panel-theme" role="tabpanel" aria-labelledby="tab-theme" class="m4-grid dash-split">
+      <div class="m4-stack">
+        <div class="m4-card m4-stack">
+          <h2>Presets</h2>
+          <div id="presetList" class="dash-presets"></div>
         </div>
-        <div class="m4-row">
-          <label for="accent2Picker">Cor Secundária</label>
-          <input id="accent2Picker" type="color" value="#00d9f5" />
-        </div>
-        <div style="margin-top: 14px;">
-          <div class="m4-row" style="margin: 0;">
-            <label for="radiusRange">Raio dos Cards</label>
-            <span id="radiusVal" class="m4-muted">24px</span>
+        <div class="m4-card m4-stack">
+          <div class="m4-row">
+            <h2>Cores</h2>
+            <span id="themeState" class="m4-badge m4-badge-neutral"></span>
           </div>
-          <input id="radiusRange" type="range" min="4" max="36" value="24" style="width: 100%;" />
+          <div id="colorList" class="dash-colors"></div>
         </div>
       </div>
-
-      <div class="m4-card">
-        <h2 style="margin-top: 0;">Ad-Blocker Integrado</h2>
-        <p id="adBlockStatus" class="m4-muted">Carregando...</p>
-        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
-          <button id="toggleAdBlock" class="m4-btn">Ativar / Pausar</button>
-          <button id="testAdBtn" class="m4-btn m4-btn-outline">Simular Bloqueio</button>
+      <div class="m4-stack">
+        <div class="m4-card m4-stack">
+          <h2>Forma e texto</h2>
+          <div id="sizeList" class="m4-stack"></div>
         </div>
-      </div>
-
-      <div class="m4-card">
-        <h2 style="margin-top: 0;">Endpoint de API</h2>
-        <label class="m4-muted" for="apiEndpoint">URL Base (ex: seu servidor ou IA)</label>
-        <input id="apiEndpoint" class="m4-input" type="url" placeholder="https://api.seusistema.com/v1" />
+        <div class="m4-card m4-stack">
+          <h2>Tokens em JSON</h2>
+          <div class="m4-actions">
+            <button id="copyTokensBtn" type="button" class="m4-btn">Copiar</button>
+            <button id="downloadTokensBtn" type="button" class="m4-btn m4-btn-outline">Baixar</button>
+            <button id="importTokensBtn" type="button" class="m4-btn m4-btn-outline">Importar</button>
+          </div>
+          <pre id="tokenOutput" class="m4-code" tabindex="0" aria-label="Tokens do tema atual"></pre>
+        </div>
       </div>
     </section>
 
-    <section class="m4-card" style="margin-top: 20px;">
-      <h2 style="margin-top: 0;">Saída de Tokens (JSON ao vivo)</h2>
-      <pre id="tokenOutput" style="margin: 0; white-space: pre-wrap; color: #00f5a0; font-size: 13px;">Clique em "Exportar Tokens JSON" para visualizar os tokens atuais.</pre>
+    <!-- Componentes -->
+    <section id="panel-components" role="tabpanel" aria-labelledby="tab-components" class="m4-grid" hidden>
+      <div class="m4-card m4-stack">
+        <h2>Botões e badges</h2>
+        <div class="m4-actions">
+          <button type="button" class="m4-btn">Principal</button>
+          <button type="button" class="m4-btn m4-btn-outline">Contorno</button>
+          <button type="button" class="m4-btn m4-btn-danger">Perigo</button>
+          <button type="button" class="m4-btn" disabled>Desativado</button>
+        </div>
+        <div class="m4-actions">
+          <span class="m4-badge">Destaque</span>
+          <span class="m4-badge m4-badge-neutral">Neutro</span>
+          <span class="m4-badge m4-badge-danger">Erro</span>
+        </div>
+      </div>
+
+      <div class="m4-card m4-stack">
+        <h2>Switches</h2>
+        <label class="m4-switch"><input type="checkbox" role="switch" checked /><span>Ligado</span></label>
+        <label class="m4-switch"><input type="checkbox" role="switch" /><span>Desligado</span></label>
+        <label class="m4-switch"><input type="checkbox" role="switch" disabled /><span>Indisponível</span></label>
+      </div>
+
+      <div class="m4-card m4-stack">
+        <h2>Tabs</h2>
+        <div id="demoTabs" class="m4-tabs" role="tablist" aria-label="Exemplo de tabs">
+          <button id="demo-tab-1" class="m4-tab" type="button" role="tab" aria-controls="demo-1" aria-selected="true">Dia</button>
+          <button id="demo-tab-2" class="m4-tab" type="button" role="tab" aria-controls="demo-2" aria-selected="false" tabindex="-1">Semana</button>
+          <button id="demo-tab-3" class="m4-tab" type="button" role="tab" aria-controls="demo-3" aria-selected="false" tabindex="-1">Mês</button>
+        </div>
+        <p id="demo-1" role="tabpanel" aria-labelledby="demo-tab-1" class="m4-muted">Conteúdo da aba Dia.</p>
+        <p id="demo-2" role="tabpanel" aria-labelledby="demo-tab-2" class="m4-muted" hidden>Conteúdo da aba Semana.</p>
+        <p id="demo-3" role="tabpanel" aria-labelledby="demo-tab-3" class="m4-muted" hidden>Conteúdo da aba Mês.</p>
+      </div>
+
+      <div class="m4-card m4-stack">
+        <h2>Modal e snackbar</h2>
+        <div class="m4-actions">
+          <button id="demoModalBtn" type="button" class="m4-btn">Abrir modal</button>
+          <button id="demoSnackBtn" type="button" class="m4-btn m4-btn-outline">Mostrar aviso</button>
+          <button id="demoSnackErrorBtn" type="button" class="m4-btn m4-btn-outline">Mostrar erro</button>
+        </div>
+      </div>
+
+      <div class="m4-card m4-stack">
+        <h2>Skeleton loaders</h2>
+        <div class="m4-row" aria-hidden="true">
+          <span class="m4-skeleton m4-skeleton-avatar"></span>
+          <div class="m4-stack" style="flex: 1; gap: 8px;">
+            <span class="m4-skeleton m4-skeleton-title"></span>
+            <span class="m4-skeleton"></span>
+          </div>
+        </div>
+        <span class="m4-skeleton m4-skeleton-block" aria-hidden="true"></span>
+      </div>
+
+      <div class="m4-card m4-stack">
+        <h2>Tabela de dados</h2>
+        <p class="m4-muted">Cores do tema atual e o contraste de cada uma sobre os cards.</p>
+        <div class="m4-table-wrap" tabindex="0" role="region" aria-label="Tabela de cores">
+          <table class="m4-table">
+            <thead><tr><th scope="col">Token</th><th scope="col">Valor</th><th scope="col" class="is-number">Contraste</th></tr></thead>
+            <tbody id="colorTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filtro de rede -->
+    <section id="panel-filter" role="tabpanel" aria-labelledby="tab-filter" class="m4-grid" hidden>
+      <div class="m4-card m4-stack">
+        <div class="m4-row">
+          <h2>Requisições bloqueadas</h2>
+          <button id="resetCountBtn" type="button" class="m4-btn m4-btn-outline">Zerar</button>
+        </div>
+        <p id="blockedCount" class="dash-count">0</p>
+        <label class="m4-switch"><input id="filterSwitch" type="checkbox" role="switch" /><span id="filterStatus"></span></label>
+        <div>
+          <h3>Últimos bloqueios</h3>
+          <ul id="recentList" class="dash-list"></ul>
+        </div>
+      </div>
+
+      <form id="testForm" class="m4-card m4-stack" novalidate>
+        <h2>Testar um endereço</h2>
+        <div class="m4-field">
+          <label for="testUrl">URL</label>
+          <input id="testUrl" class="m4-input" type="url" inputmode="url" autocapitalize="none" spellcheck="false" value="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" />
+        </div>
+        <div><button type="submit" class="m4-btn">Testar</button></div>
+        <p id="testResult" class="m4-muted" role="status">Nada é enviado quando o endereço está liberado.</p>
+      </form>
+
+      <div class="m4-card m4-stack">
+        <div>
+          <h2>Blacklist</h2>
+          <p class="m4-muted">Bloqueia o domínio e seus subdomínios.</p>
+        </div>
+        <form class="m4-stack" data-list="blacklist" novalidate>
+          <div class="dash-inline">
+            <input class="m4-input" name="domain" aria-label="Domínio para bloquear" placeholder="anuncios.com" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" />
+            <button type="submit" class="m4-btn">Bloquear</button>
+          </div>
+        </form>
+        <ul id="blacklistItems" class="dash-list"></ul>
+        <div><button id="resetRulesBtn" type="button" class="m4-btn m4-btn-outline">Restaurar regras padrão</button></div>
+      </div>
+
+      <div class="m4-card m4-stack">
+        <div>
+          <h2>Whitelist</h2>
+          <p class="m4-muted">Sempre libera, mesmo que esteja na blacklist. Use para os seus parceiros de monetização.</p>
+        </div>
+        <form class="m4-stack" data-list="whitelist" novalidate>
+          <div class="dash-inline">
+            <input class="m4-input" name="domain" aria-label="Domínio para liberar" placeholder="parceiro.com" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" />
+            <button type="submit" class="m4-btn">Liberar</button>
+          </div>
+        </form>
+        <ul id="whitelistItems" class="dash-list"></ul>
+      </div>
+    </section>
+
+    <!-- API -->
+    <section id="panel-api" role="tabpanel" aria-labelledby="tab-api" class="m4-grid" hidden>
+      <div class="m4-stack">
+        <form id="apiForm" class="m4-card m4-stack" novalidate>
+          <h2>Requisição</h2>
+          <div class="m4-field">
+            <label for="apiBaseUrl">URL base</label>
+            <input id="apiBaseUrl" class="m4-input" type="url" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="https://api.seusistema.com/v1" />
+          </div>
+          <div class="dash-request">
+            <div class="m4-field">
+              <label for="apiMethod">Método</label>
+              <select id="apiMethod" class="m4-input">
+                <option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option><option>HEAD</option>
+              </select>
+            </div>
+            <div class="m4-field">
+              <label for="apiPath">Caminho</label>
+              <input id="apiPath" class="m4-input" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="/usuarios?limite=10" />
+            </div>
+          </div>
+          <div class="m4-field">
+            <label for="apiHeaders">Cabeçalhos, um por linha</label>
+            <textarea id="apiHeaders" class="m4-input" rows="3" autocapitalize="none" spellcheck="false" placeholder="Authorization: Bearer ..."></textarea>
+          </div>
+          <label class="m4-switch"><input id="apiRememberHeaders" type="checkbox" role="switch" /><span>Salvar cabeçalhos neste aparelho, sem criptografia</span></label>
+          <div id="apiBodyField" class="m4-field">
+            <label for="apiBody">Corpo</label>
+            <textarea id="apiBody" class="m4-input" rows="5" autocapitalize="none" spellcheck="false" placeholder='{ "nome": "Ana" }'></textarea>
+          </div>
+          <div class="m4-actions">
+            <button id="apiSendBtn" type="submit" class="m4-btn">Enviar</button>
+            <button id="apiSaveBtn" type="button" class="m4-btn m4-btn-outline">Salvar endpoint</button>
+          </div>
+        </form>
+        <div class="m4-card m4-stack">
+          <h2>Endpoints salvos</h2>
+          <ul id="apiSavedList" class="dash-list"></ul>
+        </div>
+      </div>
+
+      <div class="m4-card m4-stack" aria-live="polite">
+        <div class="m4-row">
+          <h2>Resposta</h2>
+          <span id="apiStatus" class="m4-badge m4-badge-neutral" hidden></span>
+        </div>
+        <p id="apiMessage" class="m4-muted">Envie uma requisição para ver o status, o tempo e o conteúdo.</p>
+        <div id="apiLoading" class="m4-stack" hidden>
+          <span class="m4-skeleton m4-skeleton-title"></span>
+          <span class="m4-skeleton m4-skeleton-block"></span>
+        </div>
+        <pre id="apiOutput" class="m4-code" tabindex="0" aria-label="Conteúdo da resposta" hidden></pre>
+      </div>
     </section>
   </main>
 
-  <script src="./src/core/token-engine.js"></script>
-  <script src="./src/core/ad-blocker.js"></script>
+  <dialog id="importModal" class="m4-modal" aria-labelledby="importTitle">
+    <form id="importForm" class="m4-modal-body" novalidate>
+      <h2 id="importTitle">Importar tema</h2>
+      <div class="m4-field">
+        <label for="importText">Cole o JSON exportado</label>
+        <textarea id="importText" class="m4-input" rows="8" spellcheck="false"></textarea>
+      </div>
+      <div class="m4-field">
+        <label for="importFile">Ou escolha um arquivo</label>
+        <input id="importFile" type="file" accept=".json,application/json" />
+      </div>
+      <p id="importError" class="m4-error" role="alert" hidden></p>
+      <div class="m4-actions">
+        <button type="button" class="m4-btn m4-btn-outline" data-close>Cancelar</button>
+        <button type="submit" class="m4-btn">Importar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="resetModal" class="m4-modal" aria-labelledby="resetTitle">
+    <div class="m4-modal-body">
+      <h2 id="resetTitle">Restaurar tudo?</h2>
+      <p>O tema, as regras do filtro, o contador e os endpoints salvos neste aparelho serão apagados. Não dá para desfazer.</p>
+      <div class="m4-actions">
+        <button type="button" class="m4-btn m4-btn-outline" data-close>Cancelar</button>
+        <button id="confirmResetBtn" type="button" class="m4-btn m4-btn-danger">Restaurar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="demoModal" class="m4-modal" aria-labelledby="demoTitle">
+    <div class="m4-modal-body">
+      <h2 id="demoTitle">Exemplo de modal</h2>
+      <p class="m4-muted">Fecha com o botão, com Esc ou com um toque fora.</p>
+      <div class="m4-actions"><button type="button" class="m4-btn" data-close>Fechar</button></div>
+    </div>
+  </dialog>
+
+  <script src="./src/components/m4-components.js"></script>
+  <script src="./src/dashboard/api-tester.js"></script>
   <script src="./src/dashboard/config-dashboard.js"></script>
 </body>
 </html>

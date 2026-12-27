@@ -1,0 +1,65 @@
+/* Layout específico do Dashboard. Componentes reutilizáveis ficam em m4-components.css. */
+.dash-header { flex-wrap: wrap; margin-bottom: 20px; }
+.dash-header h1 { margin: 8px 0 4px; }
+
+.dash-nav {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  padding: 8px 0;
+  padding-top: calc(8px + env(safe-area-inset-top));
+  margin-bottom: 12px;
+  background: var(--m4-color-bg);
+}
+
+.dash-presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+
+.dash-preset {
+  appearance: none;
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  text-align: left;
+  border: 2px solid var(--m4-color-border);
+  border-radius: var(--m4-radius-md);
+  background: var(--preset-bg);
+  color: var(--preset-text);
+  font-weight: 700;
+  cursor: pointer;
+}
+.dash-preset[aria-pressed='true'] { border-color: var(--m4-color-accent); }
+.dash-preset-dots { display: flex; gap: 6px; }
+.dash-preset-dots span { width: 22px; height: 22px; border-radius: 50%; }
+
+.dash-colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.dash-color { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.dash-color code { display: block; color: var(--m4-color-textSecondary); font: 12px var(--m4-font-mono); }
+
+.dash-count { font-size: 3em; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+
+.dash-inline { display: flex; gap: 10px; }
+.dash-inline .m4-input { flex: 1; min-width: 0; }
+.dash-inline .m4-btn { flex: none; }
+
+.dash-list { list-style: none; margin: 0; padding: 0; max-height: 360px; overflow: auto; }
+.dash-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+.dash-list li + li { border-top: 1px solid var(--m4-color-border); }
+.dash-list span, .dash-list-main { min-width: 0; overflow-wrap: anywhere; }
+
+.dash-list-main {
+  appearance: none;
+  flex: 1;
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dash-request { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; }
+
+@media (min-width: 900px) {
+  .dash-split { grid-template-columns: 3fr 2fr; }
+}

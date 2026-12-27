@@ -1,10 +1,12 @@
 {
   "name": "material4-design-system",
-  "version": "0.1.0-alpha",
+  "version": "0.2.0-alpha",
   "description": "Material 4 - Design System dinâmico com Dashboard de Configuração e Ad-Blocker integrado",
   "main": "index.html",
   "scripts": {
-    "start": "npx serve ."
+    "start": "npx serve .",
+    "sync:tokens": "node scripts/sync-tokens.mjs",
+    "test": "node --test"
   },
   "keywords": [
     "material-4",
