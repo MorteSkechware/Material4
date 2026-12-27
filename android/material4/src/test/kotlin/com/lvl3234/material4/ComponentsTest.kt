@@ -7,10 +7,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertRangeInfoEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasText
@@ -150,7 +154,7 @@ class ComponentsTest {
     }
 
     @Test
-    fun `barra do upgrade some quando ocioso e aceita porcentagem desconhecida`() {
+    fun `progresso do upgrade some quando ocioso e aceita porcentagem desconhecida`() {
         var upgrading by mutableStateOf(false)
         var progress by mutableStateOf<Float?>(null)
         compose.mainClock.autoAdvance = false
@@ -187,7 +191,30 @@ class ComponentsTest {
         compose.onNodeWithTag("button").assertIsNotEnabled().performClick()
         assertEquals(1, clicks)
         assertEquals(width, compose.onNodeWithTag("button").fetchSemanticsNode().size.width)
-        compose.onNodeWithContentDescription("Salvar alterações").assertIsDisplayed()
+        compose.onNodeWithText("Salvar alterações").assertIsDisplayed()
+    }
+
+    @Test
+    fun `contorno acende a partir do meio da base`() {
+        val square = Path().apply { addRect(Rect(0f, 0f, 100f, 100f)) }
+        val contour = Contour(square)
+        val quarter = contour.trace(-0.125f, 0.125f, Path()).getBounds()
+        assertEquals(100f, quarter.top, 1f)
+        assertEquals(0f, quarter.left, 2f)
+        assertEquals(100f, quarter.right, 2f)
+        assertEquals(50f, contour.trace(-0.25f, 0.25f, Path()).getBounds().top, 2f)
+        assertTrue(contour.trace(0f, 0f, Path()).isEmpty)
+        assertTrue(contour.progress(0f, Path()).isEmpty)
+        assertTrue("com 10% já passa da base", contour.progress(0.1f, Path()).getBounds().top < 95f)
+        assertEquals(0f, contour.progress(1f, Path()).getBounds().top, 0.1f)
+        assertEquals(0f, contour.trace(-0.5f, 0.5f, Path()).getBounds().top, 0.1f)
+    }
+
+    @Test
+    fun `chave liga e desliga`() {
+        var on by mutableStateOf(false)
+        compose.setContent { Material4Theme { M4Switch(on, { on = it }, Modifier.testTag("switch")) } }
+        compose.onNodeWithTag("switch").assertIsOff().performClick().assertIsOn().performClick().assertIsOff()
     }
 
     @Test

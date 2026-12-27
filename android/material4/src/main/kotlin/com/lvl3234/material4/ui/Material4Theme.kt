@@ -7,8 +7,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.lvl3234.material4.state.DevModeController
 
 /** Valores de tokens/material4-tokens.json. Um teste falha se os dois divergirem. */
 object Material4Tokens {
@@ -60,5 +64,8 @@ private val DarkNeon = darkColorScheme(
 
 @Composable
 fun Material4Theme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = DarkNeon, content = content)
+    val tier by DevModeController.tierConfig.collectAsState()
+    MaterialTheme(colorScheme = DarkNeon) {
+        CompositionLocalProvider(LocalM4Glow provides tier.enableBlur, content = content)
+    }
 }

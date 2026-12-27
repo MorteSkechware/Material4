@@ -55,7 +55,7 @@ Material4Theme {
 ```
 
 ```kotlin
-M4Button("Salvar", onClick = { /* salvar */ }, loading = saving)
+M4Button("Salvar", onClick = { /* salvar */ }, loading = saving, progress = 0.4f) // null gira no contorno
 M4GhostButton("Menu", onClick = { menuOpen = true })
 M4ConfirmDialog(
     visible = confirming,
@@ -69,6 +69,18 @@ M4ConfirmDialog(
 // Por cima do conteúdo da tela, como último item de um Box:
 M4GhostDrawer(visible = menuOpen, onDismissRequest = { menuOpen = false }) { /* itens */ }
 ```
+
+### Identidade visual
+
+Os componentes usam três elementos próprios, tirados do robô de progresso:
+
+- **Silhueta:** topo em cúpula e base firme (`m4HeadShape`).
+- **Nível:** a cor enche de baixo para cima ao tocar, ligar ou carregar, no lugar da ondulação do Material 3.
+- **Neon:** contorno claro com halo. O halo é desligado no perfil reduzido.
+
+O progresso nunca é uma barra reta: a peça enche por dentro, com a superfície em onda, enquanto o contorno acende da base ao topo.
+
+O tema, os textos, o painel do inspetor e as superfícies do dock, da cápsula e da gaveta ainda usam a base do Material 3.
 
 Aparelhos com até 4 GB de RAM ou Android anterior ao 12 usam o perfil reduzido: sem desfoque, brilho ou sombras e com até 6 apps visíveis no dock, em vez de 10.
 

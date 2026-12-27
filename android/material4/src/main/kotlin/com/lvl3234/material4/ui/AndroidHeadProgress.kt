@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -23,7 +24,6 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -46,7 +46,8 @@ private val IdleOutline = Color(0xFF3E4652)
 
 /**
  * Progresso de 0 a 1 em uma cabeça de robô Android que enche de baixo para cima.
- * Verde indica progresso e vermelho, com [isError], indica alerta ou erro.
+ * O contorno acende junto,
+ * subindo pelos dois lados. Verde indica progresso e vermelho, com [isError], indica alerta ou erro.
  *
  * No perfil reduzido o desenho não tem brilho nem raios. O tamanho [size] é a largura,
  * já com a folga para o brilho.
@@ -81,8 +82,9 @@ fun AndroidHeadProgress(
                 .size(size, size * 0.8f)
                 .drawWithCache {
                     val shape = headShape(this.size.width)
-                    val lit = isError || target > 0f
-                    onDrawBehind { drawHead(shape, level, accent, lit, glow, rays = glow && complete) }
+                    val liquid = Path()
+                    val segment = Path()
+                    onDrawBehind { drawHead(shape, level, accent, glow, rays = glow && complete, liquid, segment) }
                 }
         )
         Text(
@@ -99,6 +101,7 @@ internal fun progressPercent(progress: Float): Int = (progress * 100f + 0.001f).
 
 private class HeadShape(
     val outline: Path,
+    val contour: Contour,
     val fill: Path,
     val top: Float,
     val bottom: Float,
@@ -134,6 +137,7 @@ private fun headShape(width: Float): HeadShape {
     }
     return HeadShape(
         outline = outline,
+        contour = Contour(outline),
         fill = Path().apply { addHead(inner, corner = head * 0.045f) },
         top = inner.top,
         bottom = inner.bottom,
@@ -168,9 +172,10 @@ private fun DrawScope.drawHead(
     shape: HeadShape,
     level: Float,
     accent: Color,
-    lit: Boolean,
     glow: Boolean,
-    rays: Boolean
+    rays: Boolean,
+    liquid: Path,
+    segment: Path
 ) {
     if (rays) {
         shape.rays.forEach { (start, end) ->
@@ -178,31 +183,19 @@ private fun DrawScope.drawHead(
             drawLine(fade, start, end, strokeWidth = shape.stroke, cap = StrokeCap.Round)
         }
     }
-    if (glow && lit) {
-        // Traços largos e translúcidos imitam o neon sem o custo de um desfoque real.
-        for (layer in 10 downTo 1) {
-            drawPath(shape.outline, accent, alpha = 0.05f, style = neon(shape.stroke * (1 + layer * 0.9f)))
-        }
-    }
+    // A mola pode passar um pouco de 1 antes de assentar.
+    val filled = level.coerceIn(0f, 1f)
+    val lit = shape.contour.progress(filled, segment)
+    if (glow) drawHalo(lit, accent, shape.stroke, strength = 1f)
 
     drawPath(shape.outline, HeadFill)
-    if (level > 0f) {
-        // A mola pode passar um pouco de 1 antes de assentar.
-        val fillTop = shape.bottom - (shape.bottom - shape.top) * level.coerceAtMost(1f)
-        clipPath(shape.fill) {
-            clipRect(top = fillTop) {
-                drawRect(if (glow) lerp(accent, Color.White, 0.12f) else accent)
-                if (glow) drawRect(Brush.verticalGradient(listOf(Color.Transparent, accent), fillTop, shape.bottom))
-            }
-        }
+    clipPath(shape.fill) {
+        val area = Size(size.width, shape.bottom)
+        drawPath(liquid.setLiquid(area, filled, shape.stroke * 1.6f, top = shape.top), accent)
     }
 
-    val outline = when {
-        !lit -> IdleOutline
-        glow -> lerp(accent, Color.White, 0.6f)
-        else -> accent
-    }
-    drawPath(shape.outline, outline, style = neon(shape.stroke))
+    drawPath(shape.outline, IdleOutline, style = neon(shape.stroke))
+    drawPath(lit, if (glow) lerp(accent, Color.White, 0.6f) else accent, style = neon(shape.stroke))
     shape.eyes.forEach {
         drawCircle(Material4Tokens.Surface, shape.eyeRadius, it)
         drawCircle(IdleOutline, shape.eyeRadius, it, style = Stroke(shape.stroke / 2f))

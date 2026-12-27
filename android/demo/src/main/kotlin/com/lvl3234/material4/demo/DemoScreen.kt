@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -17,10 +18,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -52,6 +51,7 @@ import com.lvl3234.material4.ui.M4GhostButton
 import com.lvl3234.material4.ui.M4GhostDrawer
 import com.lvl3234.material4.ui.M4MessageDialog
 import com.lvl3234.material4.ui.M4NotificationItem
+import com.lvl3234.material4.ui.M4Switch
 import com.lvl3234.material4.ui.NotificationCapsule
 import com.lvl3234.material4.ui.RotaryAppDockSheet
 import kotlinx.coroutines.Dispatchers
@@ -108,7 +108,7 @@ fun DemoScreen() {
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Switch(checked = devMode, onCheckedChange = null)
+                    M4Switch(checked = devMode, onCheckedChange = null)
                 }
             }
             demoNotifications().forEach { item ->
@@ -185,7 +185,7 @@ fun DemoScreen() {
     }
 }
 
-/** Upgrade simulado: o robô e a barra da cápsula mostram o mesmo valor. */
+/** Upgrade simulado: o robô, a cápsula e o botão mostram o mesmo valor. */
 @Composable
 private fun UpgradeSample(tier: DeviceTierConfig) {
     val scope = rememberCoroutineScope()
@@ -229,13 +229,20 @@ private fun UpgradeSample(tier: DeviceTierConfig) {
                 text = stringResource(R.string.demo_upgrade_start),
                 onClick = ::startUpgrade,
                 modifier = Modifier.fillMaxWidth(),
-                loading = isUpgrading
+                loading = isUpgrading,
+                progress = progress
             )
-            FilterChip(
-                selected = error,
-                onClick = { error = !error },
-                label = { Text(stringResource(R.string.demo_progress_error)) }
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .toggleable(error, role = Role.Switch, onValueChange = { error = it }),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(stringResource(R.string.demo_progress_error))
+                M4Switch(checked = error, onCheckedChange = null)
+            }
         }
     }
 }
