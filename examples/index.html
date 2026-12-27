@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Material 4: base de design</title>
+  <link rel="stylesheet" href="../src/components/m4-components.css" />
+  <link rel="stylesheet" href="../src/components/m4-foundation.css" />
+  <link rel="stylesheet" href="../src/components/m4-basics.css" />
+  <link rel="stylesheet" href="./example.css" />
+</head>
+<body>
+  <main class="m4-container m4-stack m4-gap-xl">
+    <header class="ex-header">
+      <div class="m4-stack m4-gap-xs">
+        <h1 class="m4-display">Base de design</h1>
+        <p class="m4-body m4-muted">Tipografia, espaçamento e componentes básicos do Material 4.</p>
+      </div>
+      <div class="m4-actions" role="group" aria-label="Tema" id="themes"></div>
+    </header>
+
+    <section class="m4-stack" aria-labelledby="s-type">
+      <h2 class="m4-headline" id="s-type">Tipografia</h2>
+      <div class="m4-card m4-stack">
+        <div class="ex-spec"><code>m4-display</code><p class="m4-display">Bom dia, Ana</p></div>
+        <div class="ex-spec"><code>m4-headline</code><p class="m4-headline">Seus projetos</p></div>
+        <div class="ex-spec"><code>m4-title</code><p class="m4-title">Aplicativo de tarefas</p></div>
+        <div class="ex-spec"><code>m4-body</code><p class="m4-body">Texto corrido, usado em descrições e conteúdo de leitura.</p></div>
+        <div class="ex-spec"><code>m4-caption</code><span class="m4-caption">Atualizado há 5 minutos</span></div>
+      </div>
+    </section>
+
+    <section class="m4-stack" aria-labelledby="s-space">
+      <h2 class="m4-headline" id="s-space">Espaçamento</h2>
+      <div class="m4-card m4-stack m4-gap-sm" id="spaces"></div>
+    </section>
+
+    <section class="m4-stack" aria-labelledby="s-btn">
+      <h2 class="m4-headline" id="s-btn">Botões</h2>
+      <div class="m4-card m4-actions">
+        <button class="m4-btn" type="button">Salvar</button>
+        <button class="m4-btn m4-btn-tonal" type="button">Duplicar</button>
+        <button class="m4-btn m4-btn-outline" type="button">Cancelar</button>
+        <button class="m4-btn m4-btn-text" type="button">Saiba mais</button>
+        <button class="m4-btn m4-btn-danger" type="button">Excluir</button>
+        <button class="m4-icon-btn" type="button" aria-label="Fechar">✕</button>
+        <button class="m4-btn" type="button" disabled>Indisponível</button>
+      </div>
+    </section>
+
+    <section class="m4-stack" aria-labelledby="s-field">
+      <h2 class="m4-headline" id="s-field">Campos e seleção</h2>
+      <div class="m4-grid">
+        <div class="m4-card m4-stack">
+          <div class="m4-field">
+            <label for="f-name">Nome do projeto</label>
+            <input class="m4-input" id="f-name" placeholder="Ex.: Loja da Ana" aria-describedby="f-name-help" />
+            <span class="m4-caption" id="f-name-help">Aparece na tela inicial.</span>
+          </div>
+          <div class="m4-field">
+            <label for="f-mail">E-mail</label>
+            <input class="m4-input" id="f-mail" type="email" value="ana@exemplo" aria-invalid="true" aria-describedby="f-mail-error" />
+            <span class="m4-error" id="f-mail-error">Complete o endereço, por exemplo ana@exemplo.com.</span>
+          </div>
+        </div>
+        <div class="m4-card m4-stack">
+          <div class="m4-field">
+            <label for="f-note">Observações</label>
+            <textarea class="m4-input m4-textarea" id="f-note" placeholder="Opcional"></textarea>
+          </div>
+          <div>
+            <label class="m4-check"><input type="checkbox" checked /> Receber avisos</label>
+            <label class="m4-check"><input type="radio" name="plan" checked /> Uso pessoal</label>
+            <label class="m4-check"><input type="radio" name="plan" /> Equipe</label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="m4-stack" aria-labelledby="s-card">
+      <h2 class="m4-headline" id="s-card">Cards</h2>
+      <div class="m4-grid">
+        <article class="m4-card m4-stack m4-gap-xs">
+          <h3 class="m4-title">Padrão</h3>
+          <p class="m4-body m4-muted">Agrupa conteúdo sobre o fundo da tela.</p>
+        </article>
+        <article class="m4-card m4-card-elevated m4-stack m4-gap-xs">
+          <h3 class="m4-title">Elevado</h3>
+          <p class="m4-body m4-muted">Destaca um item dos demais.</p>
+        </article>
+        <a class="m4-card m4-card-outlined m4-card-action m4-stack m4-gap-xs" href="#s-list">
+          <span class="m4-title">Contornado e clicável</span>
+          <span class="m4-body m4-muted">O card inteiro leva até as listas.</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="m4-stack" aria-labelledby="s-list">
+      <h2 class="m4-headline" id="s-list">Chips e listas</h2>
+      <div class="m4-actions" role="group" aria-label="Filtrar projetos" id="filters">
+        <button class="m4-chip" type="button" aria-pressed="true" data-filter="all">Todos</button>
+        <button class="m4-chip" type="button" aria-pressed="false" data-filter="web">Web</button>
+        <button class="m4-chip" type="button" aria-pressed="false" data-filter="android">Android</button>
+      </div>
+      <ul class="m4-list m4-card" id="projects">
+        <li data-kind="web"><span class="m4-avatar" aria-hidden="true">P</span><span class="m4-list-main">Painel de vendas</span><span class="m4-caption">Web</span></li>
+        <li data-kind="android"><span class="m4-avatar" aria-hidden="true">A</span><span class="m4-list-main">Agenda da equipe</span><span class="m4-caption">Android</span></li>
+        <li data-kind="web"><span class="m4-avatar" aria-hidden="true">L</span><span class="m4-list-main">Loja da Ana</span><span class="m4-caption">Web</span></li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="../src/tokens/tokens.js"></script>
+  <script src="../src/core/token-engine.js"></script>
+  <script src="./example.js"></script>
+</body>
+</html>

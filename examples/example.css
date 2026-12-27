@@ -1,0 +1,6 @@
+/* Estilos só da página de exemplo; não fazem parte do Material 4. */
+.ex-header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--m4-space-md); padding-top: var(--m4-space-lg); }
+.ex-spec { display: grid; grid-template-columns: 130px minmax(0, 1fr); align-items: baseline; gap: var(--m4-space-sm); }
+.ex-spec code { font-size: 13px; color: var(--m4-color-textSecondary); }
+.ex-bar { display: block; height: 16px; border-radius: 4px; background: var(--m4-color-accentSecondary); }
+@media (max-width: 520px) { .ex-spec { grid-template-columns: 1fr; gap: 2px; } }
