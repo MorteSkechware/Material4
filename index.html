@@ -7,6 +7,7 @@
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="./src/components/m4-components.css" />
   <link rel="stylesheet" href="./src/dashboard/config-dashboard.css" />
+  <link rel="stylesheet" href="./src/dev/dev-panel.css" />
   <script src="./src/tokens/tokens.js"></script>
   <script src="./src/core/token-engine.js"></script>
   <script src="./src/core/ad-blocker.js"></script>
@@ -21,7 +22,10 @@
         <h1>Dashboard de Configuração</h1>
         <p id="saveStatus" class="m4-muted"></p>
       </div>
-      <button id="resetAllBtn" type="button" class="m4-btn m4-btn-outline">Restaurar tudo</button>
+      <div class="m4-actions">
+        <select class="m4-input m4-profile-select" data-m4-profile-switcher aria-label="Perfil"></select>
+        <button id="resetAllBtn" type="button" class="m4-btn m4-btn-outline">Restaurar tudo</button>
+      </div>
     </header>
 
     <nav class="dash-nav" aria-label="Seções">
@@ -290,5 +294,7 @@
   <script src="./src/components/m4-components.js"></script>
   <script src="./src/dashboard/api-tester.js"></script>
   <script src="./src/dashboard/config-dashboard.js"></script>
+  <script src="./src/dev/profiles.js"></script>
+  <script src="./src/dev/dev-panel.js"></script>
 </body>
 </html>

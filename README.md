@@ -9,7 +9,7 @@ Abra `index.html` no navegador, ou use `npm start` para servir por HTTP.
 | Comando | O que faz |
 | --- | --- |
 | `npm start` | Serve a pasta com `npx serve` |
-| `npm test` | Roda os testes do motor de tokens e do filtro (Node 22 ou mais novo) |
+| `npm test` | Roda os testes do motor de tokens, do filtro e do modo dev (Node 22 ou mais novo; os do modo dev pedem o Playwright e são pulados sem ele) |
 | `npm run sync:tokens` | Gera `tokens.js` a partir de `tokens.json` |
 
 ## Estrutura
@@ -24,6 +24,7 @@ src/core/settings.js              Gravação no localStorage
 src/core/boot.js                  Inicialização, cria window.M4App
 src/components/m4-components.css  Componentes
 src/components/m4-components.js   Tabs, modal e snackbar
+src/dev/                          Perfis de uso e painel do modo dev
 src/dashboard/                    Interface do Dashboard e teste de API
 ```
 
@@ -52,6 +53,25 @@ blocker.getStatus();                           // { enabled, blockedCount, rules
 ```
 
 O filtro age em `fetch`, `XMLHttpRequest`, `sendBeacon` e no `src` de scripts, imagens e iframes definido por JavaScript. Ele não alcança recursos escritos direto no HTML, inserções por `innerHTML`, nem o conteúdo de iframes de outro domínio. Em um app Android, para cobrir esses casos é preciso filtrar também em `WebViewClient.shouldInterceptRequest`.
+
+## Perfis e modo dev
+
+O perfil ativo é escolhido no topo do Dashboard. Com o perfil Desenvolvedor aparece o botão **Dev**, que abre o painel para inspecionar componentes e editar o tema ao vivo. Fora dele, o painel não existe na página. O perfil só muda a interface: não serve como proteção, porque qualquer pessoa pode trocá-lo.
+
+```js
+M4Profiles.set('dev');
+M4Profiles.register({ id: 'tester', name: 'Testador', features: ['devtools'] });
+M4DevPanel.registerSection({
+  id: 'exemplo',
+  title: 'Exemplo',
+  mount(container, { engine }) {
+    // monta a seção
+    return () => {}; // para timers e ouvintes quando a seção some
+  }
+});
+```
+
+Em `file://` o navegador não deixa ler as regras CSS. Nesse caso o painel indica os tokens prováveis, comparando os valores finais.
 
 ## WebView (Android e Sketchware Pro)
 
