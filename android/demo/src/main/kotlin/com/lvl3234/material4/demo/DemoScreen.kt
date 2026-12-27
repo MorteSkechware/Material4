@@ -16,6 +16,8 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -25,6 +27,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -38,12 +42,16 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lvl3234.material4.state.DevModeController
+import com.lvl3234.material4.state.DeviceTierConfig
+import com.lvl3234.material4.ui.AndroidHeadProgress
 import com.lvl3234.material4.ui.DevInspectorSheet
 import com.lvl3234.material4.ui.DockAppItem
 import com.lvl3234.material4.ui.M4NotificationItem
 import com.lvl3234.material4.ui.NotificationCapsule
 import com.lvl3234.material4.ui.RotaryAppDockSheet
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
@@ -105,6 +113,7 @@ fun DemoScreen() {
                     )
                 }
             }
+            UpgradeSample(tier)
             Button(onClick = { openDock(true) }, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.demo_open_dock))
             }
@@ -132,6 +141,61 @@ fun DemoScreen() {
             icon = { AppIcon(it) }
         )
         DevInspectorSheet(tier)
+    }
+}
+
+/** Upgrade simulado: o robô e a barra da cápsula mostram o mesmo valor. */
+@Composable
+private fun UpgradeSample(tier: DeviceTierConfig) {
+    val scope = rememberCoroutineScope()
+    var isUpgrading by remember { mutableStateOf(false) }
+    var progress by remember { mutableStateOf<Float?>(0f) }
+    var error by rememberSaveable { mutableStateOf(false) }
+
+    fun startUpgrade() {
+        scope.launch {
+            isUpgrading = true
+            progress = null
+            delay(1500)
+            for (step in 0..100) {
+                progress = step / 100f
+                delay(50)
+            }
+            isUpgrading = false
+        }
+    }
+
+    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            AndroidHeadProgress(progress ?: 0f, tier, isError = error, size = 200.dp)
+            AnimatedVisibility(isUpgrading) {
+                NotificationCapsule(
+                    item = M4NotificationItem(
+                        "upgrade", stringResource(R.string.demo_upgrade_title), stringResource(R.string.demo_upgrade_body)
+                    ),
+                    tierConfig = tier,
+                    onOpen = {},
+                    onDismiss = null,
+                    isUpgrading = true,
+                    upgradeProgress = progress
+                )
+            }
+            Button(onClick = ::startUpgrade, enabled = !isUpgrading, modifier = Modifier.fillMaxWidth()) {
+                if (isUpgrading) {
+                    CircularProgressIndicator(Modifier.padding(end = 12.dp).size(20.dp), strokeWidth = 2.dp)
+                }
+                Text(stringResource(R.string.demo_upgrade_start))
+            }
+            FilterChip(
+                selected = error,
+                onClick = { error = !error },
+                label = { Text(stringResource(R.string.demo_progress_error)) }
+            )
+        }
     }
 }
 

@@ -11,8 +11,8 @@ android {
         applicationId = "com.lvl3234.material4.demo"
         minSdk = 24
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.0-lean"
+        versionCode = 3
+        versionName = "1.2.0"
     }
     buildTypes {
         release {

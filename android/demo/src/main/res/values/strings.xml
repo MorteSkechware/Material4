@@ -10,4 +10,8 @@
     <string name="demo_notice_body">Toque para abrir o dock ou no × para dispensar.</string>
     <string name="demo_dev_notice_title">Modo dev ativo</string>
     <string name="demo_dev_notice_body">Toque para ver o perfil do aparelho no inspetor.</string>
+    <string name="demo_upgrade_start">Simular upgrade</string>
+    <string name="demo_upgrade_title">Atualizando o Material 4</string>
+    <string name="demo_upgrade_body">Só uma simulação: nada é instalado.</string>
+    <string name="demo_progress_error">Mostrar como erro</string>
 </resources>

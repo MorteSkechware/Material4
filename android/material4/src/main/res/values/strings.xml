@@ -19,4 +19,6 @@
     <string name="m4_dock_previous">App anterior</string>
     <string name="m4_notification_dev">Alerta de dev</string>
     <string name="m4_notification_dismiss">Dispensar: %1$s</string>
+    <string name="m4_progress">Progresso: %1$d%%</string>
+    <string name="m4_progress_error">Erro em %1$d%%</string>
 </resources>

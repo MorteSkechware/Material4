@@ -19,6 +19,7 @@ object Material4Tokens {
     val SurfaceElevated = Color(0xFF1F2736)
     val Primary = Color(0xFF2EE6A6)
     val Secondary = Color(0xFF7C5CFF)
+    val Error = Color(0xFFFF3B30)
     val Outline = Color(0xFF2E3A52)
 
     val SheetShape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
@@ -33,12 +34,17 @@ internal val TextPrimary = Color(0xFFF1F5F9)
 internal val TextSecondary = Color(0xFF94A3B8)
 internal val OnPrimary = Color(0xFF061018)
 internal val OnSecondary = Color(0xFF000000)
+internal val OnError = Color(0xFF000000)
 
 private val DarkNeon = darkColorScheme(
     primary = Material4Tokens.Primary,
     onPrimary = OnPrimary,
     secondary = Material4Tokens.Secondary,
     onSecondary = OnSecondary,
+    secondaryContainer = Material4Tokens.Outline,
+    onSecondaryContainer = TextPrimary,
+    error = Material4Tokens.Error,
+    onError = OnError,
     background = Material4Tokens.Surface,
     onBackground = TextPrimary,
     surface = Material4Tokens.Surface,

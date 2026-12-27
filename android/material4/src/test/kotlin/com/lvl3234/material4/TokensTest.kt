@@ -23,6 +23,7 @@ class TokensTest {
             "surface_elevated" to Material4Tokens.SurfaceElevated,
             "primary" to Material4Tokens.Primary,
             "secondary" to Material4Tokens.Secondary,
+            "error" to Material4Tokens.Error,
             "outline" to Material4Tokens.Outline
         )
         assertEquals(expected.keys, colors.keys().asSequence().toSet())
@@ -42,6 +43,8 @@ class TokensTest {
             assertTrue(contrast(TextPrimary, it) >= minimum)
             assertTrue(contrast(TextSecondary, it) >= minimum)
         }
+        with(Material4Tokens) { listOf(Surface, SurfaceContainer) }.forEach { assertTrue(contrast(Material4Tokens.Error, it) >= minimum) }
+        assertTrue(contrast(OnError, Material4Tokens.Error) >= minimum)
         assertTrue(contrast(OnPrimary, Material4Tokens.Primary) >= minimum)
         assertTrue(contrast(OnSecondary, Material4Tokens.Secondary) >= minimum)
     }

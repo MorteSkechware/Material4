@@ -29,14 +29,20 @@ data class M4NotificationItem(
     val isDevAlert: Boolean = false
 )
 
-/** Notificação em cápsula: tocar abre, o "×" dispensa. Alertas de dev têm contorno na cor primária. */
+/**
+ * Notificação em cápsula: tocar abre, o "×" dispensa. Alertas de dev têm contorno na cor primária.
+ * Sem [onDismiss], o "×" não aparece.
+ * Com [isUpgrading], mostra [upgradeProgress] logo abaixo do título; null deixa a barra indeterminada.
+ */
 @Composable
 fun NotificationCapsule(
     item: M4NotificationItem,
     tierConfig: DeviceTierConfig,
     onOpen: (M4NotificationItem) -> Unit,
-    onDismiss: (String) -> Unit,
-    modifier: Modifier = Modifier
+    onDismiss: ((String) -> Unit)?,
+    modifier: Modifier = Modifier,
+    isUpgrading: Boolean = false,
+    upgradeProgress: Float? = null
 ) {
     Surface(
         onClick = { onOpen(item) },
@@ -47,7 +53,7 @@ fun NotificationCapsule(
         modifier = modifier.fillMaxWidth()
     ) {
         Row(
-            modifier = Modifier.padding(start = 20.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+            modifier = Modifier.padding(start = 20.dp, end = if (onDismiss != null) 4.dp else 20.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
@@ -59,6 +65,7 @@ fun NotificationCapsule(
                     )
                 }
                 Text(text = item.title, style = MaterialTheme.typography.titleSmall)
+                Material4UpgradeProgress(isUpgrading, upgradeProgress, Modifier.padding(vertical = 8.dp))
                 Text(
                     text = item.body,
                     style = MaterialTheme.typography.bodyMedium,
@@ -67,12 +74,14 @@ fun NotificationCapsule(
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            val dismissLabel = stringResource(R.string.m4_notification_dismiss, item.title)
-            IconButton(
-                onClick = { onDismiss(item.id) },
-                modifier = Modifier.semantics { contentDescription = dismissLabel }
-            ) {
-                Text("×", style = MaterialTheme.typography.titleLarge, modifier = Modifier.clearAndSetSemantics {})
+            if (onDismiss != null) {
+                val dismissLabel = stringResource(R.string.m4_notification_dismiss, item.title)
+                IconButton(
+                    onClick = { onDismiss(item.id) },
+                    modifier = Modifier.semantics { contentDescription = dismissLabel }
+                ) {
+                    Text("×", style = MaterialTheme.typography.titleLarge, modifier = Modifier.clearAndSetSemantics {})
+                }
             }
         }
     }

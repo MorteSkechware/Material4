@@ -6,6 +6,7 @@
     "surface_elevated": "#1F2736",
     "primary": "#2EE6A6",
     "secondary": "#7C5CFF",
+    "error": "#FF3B30",
     "outline": "#2E3A52"
   },
   "shape": {
