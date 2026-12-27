@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Material 4 — Config Dashboard</title>
+  <link rel="stylesheet" href="./src/components/m4-components.css" />
+</head>
+<body>
+  <main class="m4-container">
+    <header class="m4-row" style="margin-bottom: 24px;">
+      <div>
+        <span class="m4-badge">MATERIAL 4 • STARTER v0.1</span>
+        <h1 style="margin: 8px 0 4px;">Dashboard de Configuração</h1>
+        <p class="m4-muted" style="margin: 0;">Tokens dinâmicos em tempo real + Ad-Blocker base + Handoff para o Claude.</p>
+      </div>
+      <button id="exportTokensBtn" class="m4-btn">Exportar Tokens JSON</button>
+    </header>
+
+    <section class="m4-grid">
+      <div class="m4-card">
+        <h2 style="margin-top: 0;">Tema & Tokens</h2>
+        <div class="m4-row">
+          <label for="accentPicker">Cor Principal (Accent)</label>
+          <input id="accentPicker" type="color" value="#00f5a0" />
+        </div>
+        <div class="m4-row">
+          <label for="accent2Picker">Cor Secundária</label>
+          <input id="accent2Picker" type="color" value="#00d9f5" />
+        </div>
+        <div style="margin-top: 14px;">
+          <div class="m4-row" style="margin: 0;">
+            <label for="radiusRange">Raio dos Cards</label>
+            <span id="radiusVal" class="m4-muted">24px</span>
+          </div>
+          <input id="radiusRange" type="range" min="4" max="36" value="24" style="width: 100%;" />
+        </div>
+      </div>
+
+      <div class="m4-card">
+        <h2 style="margin-top: 0;">Ad-Blocker Integrado</h2>
+        <p id="adBlockStatus" class="m4-muted">Carregando...</p>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
+          <button id="toggleAdBlock" class="m4-btn">Ativar / Pausar</button>
+          <button id="testAdBtn" class="m4-btn m4-btn-outline">Simular Bloqueio</button>
+        </div>
+      </div>
+
+      <div class="m4-card">
+        <h2 style="margin-top: 0;">Endpoint de API</h2>
+        <label class="m4-muted" for="apiEndpoint">URL Base (ex: seu servidor ou IA)</label>
+        <input id="apiEndpoint" class="m4-input" type="url" placeholder="https://api.seusistema.com/v1" />
+      </div>
+    </section>
+
+    <section class="m4-card" style="margin-top: 20px;">
+      <h2 style="margin-top: 0;">Saída de Tokens (JSON ao vivo)</h2>
+      <pre id="tokenOutput" style="margin: 0; white-space: pre-wrap; color: #00f5a0; font-size: 13px;">Clique em "Exportar Tokens JSON" para visualizar os tokens atuais.</pre>
+    </section>
+  </main>
+
+  <script src="./src/core/token-engine.js"></script>
+  <script src="./src/core/ad-blocker.js"></script>
+  <script src="./src/dashboard/config-dashboard.js"></script>
+</body>
+</html>

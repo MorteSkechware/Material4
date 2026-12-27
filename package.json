@@ -1,0 +1,17 @@
+{
+  "name": "material4-design-system",
+  "version": "0.1.0-alpha",
+  "description": "Material 4 - Design System dinâmico com Dashboard de Configuração e Ad-Blocker integrado",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve ."
+  },
+  "keywords": [
+    "material-4",
+    "design-system",
+    "design-tokens",
+    "dashboard",
+    "ad-blocker"
+  ],
+  "license": "MIT"
+}
