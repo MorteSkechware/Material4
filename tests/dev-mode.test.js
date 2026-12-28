@@ -7,7 +7,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
 let chromium;
-try { ({ chromium } = require('playwright')); } catch (_) { /* opcional: ver o README */ }
+try { ({ chromium } = require('playwright')); } catch (_) { /* opcional: ver docs/modo-dev.md */ }
 const skip = chromium ? false : 'Playwright não instalado';
 const test = (name, run) => nodeTest(name, { skip }, run);
 
