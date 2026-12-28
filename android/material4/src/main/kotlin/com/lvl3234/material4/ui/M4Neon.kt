@@ -2,11 +2,15 @@ package com.lvl3234.material4.ui
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -15,10 +19,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
@@ -27,8 +32,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
@@ -41,16 +46,11 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** Indica se o brilho neon deve ser desenhado. [Material4Theme] o desliga no perfil reduzido. */
 val LocalM4Glow = staticCompositionLocalOf { true }
-
-/** Silhueta do Material 4: topo em cúpula e base firme, como a cabeça do robô. */
-fun m4HeadShape(top: Dp, bottom: Dp): Shape =
-    RoundedCornerShape(topStart = top, topEnd = top, bottomEnd = bottom, bottomStart = bottom)
 
 /** Animação de espera: o nível sobe e desce por dentro e um trecho aceso gira no contorno. */
 internal class Busy(val level: State<Float>, turn: State<Float>) {
@@ -66,8 +66,8 @@ internal fun rememberBusy(): Busy {
 }
 
 /**
- * Desenha a assinatura do Material 4 atrás do conteúdo: corpo escuro, [accent] enchendo de baixo
- * para cima até [level] e contorno. O halo aparece com [halo] acima de zero.
+ * Progresso do Material 4 atrás do conteúdo: corpo escuro, [accent] enchendo de baixo para cima até
+ * [level] e contorno. O halo aparece com [halo] acima de zero.
  *
  * Com [lit], só esse trecho do contorno acende com [rim]; o resto fica na cor [track].
  */
@@ -116,103 +116,70 @@ internal fun DrawScope.drawHalo(path: Path, color: Color, width: Float, strength
     val spread = 2.dp.toPx()
     for (layer in 6 downTo 1) {
         val style = Stroke(width + layer * spread, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        drawPath(path, color, alpha = 0.07f * strength, style = style)
+        drawPath(path, color, alpha = 0.045f * strength, style = style)
     }
 }
 
 /**
- * Base dos botões. Ao tocar, o nível vai de [restLevel] a [pressedLevel]; com [loading], ele mostra
- * [progress] por dentro e no contorno, ou fica girando se a porcentagem não for conhecida. Fora do
- * [loading], o conteúdo troca de cor exatamente na linha do nível, para continuar legível.
+ * Base dos botões: cor lisa, sem contorno. Ao tocar, afunda de leve e os cantos ficam mais firmes.
+ * Com [loading], mostra [progress] por dentro e no contorno, ou fica girando se a porcentagem não for conhecida.
+ *
+ * @param corners cantos para o raio atual, para peças que têm um lado diferente do outro.
  */
 @Composable
-internal fun LevelButton(
+internal fun BaseButton(
     onClick: () -> Unit,
     modifier: Modifier,
     enabled: Boolean,
-    loading: Boolean,
-    progress: Float?,
-    restLevel: Float,
-    pressedLevel: Float,
-    shape: Shape,
-    contentPadding: PaddingValues,
-    body: Color,
-    accent: Color,
-    onAccent: Color,
+    container: Color,
     contentColor: Color,
-    rim: Color,
-    rimWidth: Dp = 1.5.dp,
+    contentPadding: PaddingValues,
+    height: Dp = 48.dp,
+    loading: Boolean = false,
+    progress: Float? = null,
+    accent: Color = container,
+    border: BorderStroke? = null,
+    shape: Shape? = null,
+    corners: (Dp) -> Shape = ::m4Shape,
     content: @Composable () -> Unit
 ) {
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectIsPressedAsState()
     val focused by interactions.collectIsFocusedAsState()
-    val active = enabled || loading
-    val glow = LocalM4Glow.current
-
-    val target = when {
-        !active -> 0f
-        loading && progress != null -> progress.coerceIn(0f, 1f)
-        pressed -> pressedLevel
-        else -> restLevel
-    }
-    val touchLevel = animateFloatAsState(target, Material4Tokens.motion(), label = "m4_level")
     val scale = animateFloatAsState(if (pressed) 0.97f else 1f, Material4Tokens.motion(), label = "m4_scale")
-    val halo = animateFloatAsState(
-        if (glow && active && (pressed || restLevel > 0f || loading)) 1f else 0f, Material4Tokens.motion(), label = "m4_halo"
-    )
-    val busy = if (loading && progress == null) rememberBusy() else null
-    val level = { busy?.level?.value ?: touchLevel.value }
-    val lit = if (loading) remember(busy) { busy?.lit ?: Lit { progress(touchLevel.value, it) } } else null
-    val rimColor = when {
-        focused -> MaterialTheme.colorScheme.onSurface
-        !active -> rim.copy(alpha = rim.alpha * 0.4f)
-        pressed || loading -> lerp(accent, Color.White, 0.4f)
-        else -> rim
-    }
+    val radius by animateDpAsState(if (pressed) height * 0.3f else height / 2, Material4Tokens.motion(), label = "m4_corner")
+    val current = shape ?: corners(radius.coerceAtLeast(0.dp))
+    val fade = if (enabled || loading) 1f else 0.4f
 
     Box(
         modifier = modifier
-            .heightIn(min = 48.dp)
+            .heightIn(min = height)
             .graphicsLayer { scaleX = scale.value; scaleY = scale.value }
-            .neonBody(
-                shape, body, accent, rimColor, rimWidth,
-                track = MaterialTheme.colorScheme.outline,
-                fillAlpha = if (loading) ProgressAlpha else 1f,
-                lit = lit,
-                halo = { halo.value.coerceIn(0f, 1f) },
-                level = level
+            .then(
+                if (loading) Modifier.progressBody(rememberProgressLook(progress, accent), current)
+                else Modifier.background(container.copy(alpha = container.alpha * fade), current)
             )
-            .clickable(interactions, indication = null, enabled = enabled && !loading, role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center,
-        propagateMinConstraints = true
-    ) {
-        val label = @Composable { color: Color, labelModifier: Modifier ->
-            Box(labelModifier.padding(contentPadding), contentAlignment = Alignment.Center) {
-                CompositionLocalProvider(LocalContentColor provides color) {
-                    ProvideTextStyle(MaterialTheme.typography.labelLarge, content)
+            .then(
+                when {
+                    focused -> Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, current)
+                    border != null -> Modifier.border(border, current)
+                    else -> Modifier
                 }
-            }
-        }
-        val color = when {
-            loading -> MaterialTheme.colorScheme.onSurface
-            active -> contentColor
-            else -> contentColor.copy(alpha = 0.4f)
-        }
-        label(color, Modifier)
-        if (active && !loading) {
-            val liquid = remember { Path() }
-            // Cópia só visual do conteúdo, recortada na parte já preenchida.
-            label(
-                onAccent,
-                Modifier
-                    .matchParentSize()
-                    .clearAndSetSemantics {}
-                    .drawWithContent {
-                        val wave = liquid.setLiquid(size, level(), WaveHeight.toPx())
-                        if (!wave.isEmpty) clipPath(wave) { this@drawWithContent.drawContent() }
-                    }
             )
+            .clip(current)
+            .clickable(interactions, ripple(), enabled = enabled && !loading, role = Role.Button, onClick = onClick)
+            .padding(contentPadding),
+        contentAlignment = Alignment.Center
+    ) {
+        val color = if (loading) MaterialTheme.colorScheme.onSurface else contentColor.copy(alpha = contentColor.alpha * fade)
+        CompositionLocalProvider(LocalContentColor provides color) {
+            ProvideTextStyle(MaterialTheme.typography.labelLarge, content)
         }
     }
 }
+
+/** Fundo suave da cor [accent], para ações secundárias e itens escolhidos. */
+internal fun ColorScheme.tonal(accent: Color): Color = accent.copy(alpha = 0.16f)
+
+/** Vermelho mais claro que o de erro, para textos continuarem legíveis sobre as superfícies escuras. */
+internal val ColorScheme.errorText: Color get() = lerp(error, Color.White, 0.3f)

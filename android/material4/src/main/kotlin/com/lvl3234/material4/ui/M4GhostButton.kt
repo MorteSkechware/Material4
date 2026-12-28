@@ -1,5 +1,6 @@
 package com.lvl3234.material4.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,7 +14,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** Botão transparente, com contorno discreto opcional. Ao tocar, um nível baixo acende na base. */
+/** Botão transparente, com contorno discreto opcional. Sem [shape], é uma pílula que fica mais firme ao tocar. */
 @Composable
 fun M4GhostButton(
     text: String,
@@ -24,27 +25,20 @@ fun M4GhostButton(
     borderWidth: Dp = 1.dp,
     contentColor: Color = MaterialTheme.colorScheme.primary,
     borderColor: Color = MaterialTheme.colorScheme.outline,
-    contentPadding: PaddingValues = PaddingValues(horizontal = 22.dp, vertical = 12.dp),
+    contentPadding: PaddingValues = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
     leadingIcon: (@Composable () -> Unit)? = null,
     trailingIcon: (@Composable () -> Unit)? = null,
-    shape: Shape = m4HeadShape(top = 22.dp, bottom = 8.dp)
+    shape: Shape? = null
 ) {
-    LevelButton(
+    BaseButton(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
-        loading = false,
-        progress = null,
-        restLevel = 0f,
-        pressedLevel = 0.12f,
-        shape = shape,
-        contentPadding = contentPadding,
-        body = Color.Transparent,
-        accent = contentColor,
-        onAccent = contentColor,
+        container = Color.Transparent,
         contentColor = contentColor,
-        rim = if (showBorder) borderColor else Color.Transparent,
-        rimWidth = borderWidth
+        contentPadding = contentPadding,
+        border = if (showBorder) BorderStroke(borderWidth, borderColor) else null,
+        shape = shape
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),

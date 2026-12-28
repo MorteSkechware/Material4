@@ -15,11 +15,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.lerp
@@ -67,44 +65,14 @@ internal fun Path.setMorph(size: Size, from: M4MorphShape, to: M4MorphShape, pro
     return this
 }
 
-/** Como [neonBody], mas a silhueta vai de [from] a [to] conforme [morph]. */
-internal fun Modifier.morphBody(
-    from: M4MorphShape,
-    to: M4MorphShape,
-    body: Color,
-    accent: Color,
-    rim: Color,
-    morph: () -> Float,
-    halo: () -> Float,
-    level: () -> Float
-): Modifier = drawWithCache {
-    val path = Path()
-    val liquid = Path()
-    val width = 1.5.dp.toPx()
-    onDrawBehind {
-        path.setMorph(size, from, to, morph())
-        drawHalo(path, accent, width, halo())
-        drawPath(path, body)
-        val filled = level()
-        if (filled >= 1f) {
-            drawPath(path, accent)
-        } else {
-            clipPath(path) { drawPath(liquid.setLiquid(size, filled, WaveHeight.toPx()), accent) }
-        }
-        drawPath(path, rim, style = Stroke(width))
-    }
-}
-
 private val LoadingShapes = listOf(
     M4MorphShape.Flower, M4MorphShape.Pebble, M4MorphShape.Sun, M4MorphShape.Clover, M4MorphShape.Cookie, M4MorphShape.Circle
 )
 
-/** Espera curta, sem porcentagem: uma forma neon que gira e se transforma, enchendo e esvaziando por dentro. */
+/** Espera curta, sem porcentagem: uma forma que gira e se transforma, enchendo e esvaziando por dentro. */
 @Composable
 fun M4LoadingIndicator(modifier: Modifier = Modifier, size: Dp = 56.dp) {
     val accent = MaterialTheme.colorScheme.primary
-    val body = MaterialTheme.colorScheme.surfaceContainerHigh
-    val glow = LocalM4Glow.current
     val transition = rememberInfiniteTransition(label = "m4_loading")
     val phase by transition.animateFloat(
         0f, LoadingShapes.size.toFloat(), infiniteRepeatable(tween(LoadingShapes.size * 700, easing = LinearEasing)), "m4_loading_phase"
@@ -124,14 +92,12 @@ fun M4LoadingIndicator(modifier: Modifier = Modifier, size: Dp = 56.dp) {
                     val level = 0.5f - 0.3f * cos(phase * PI.toFloat())
                     // O giro completa voltas inteiras no ciclo, para não saltar ao recomeçar.
                     val degrees = phase / LoadingShapes.size * 360f
-                    rotate(degrees) { if (glow) drawHalo(path, accent, width, 1f) }
                     rotate(degrees) {
-                        drawPath(path, body)
+                        drawPath(path, accent, alpha = 0.25f)
                         clipPath(path) {
                             // Desfaz o giro por dentro: o líquido fica sempre na horizontal.
                             rotate(-degrees) { drawPath(liquid.setLiquid(this.size, level, width * 1.5f), accent) }
                         }
-                        drawPath(path, lerp(accent, Color.White, 0.6f), style = Stroke(width))
                     }
                 }
             }

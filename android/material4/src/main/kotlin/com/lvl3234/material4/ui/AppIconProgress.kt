@@ -3,10 +3,10 @@ package com.lvl3234.material4.ui
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -49,9 +49,10 @@ fun AppIconProgress(
                     if (value != null) ProgressBarRangeInfo(value, 0f..1f) else ProgressBarRangeInfo.Indeterminate
             }
             .size(size)
-            .progressBody(look, m4HeadShape(top = size * 0.42f, bottom = size * 0.2f))
+            .progressBody(look, m4Shape(size * 0.3f))
             .fillWithColor(look.level)
-            .padding(size * 0.17f),
+            .padding(size * 0.1f)
+            .clip(m4Shape(size * 0.22f)),
         contentAlignment = Alignment.Center,
         propagateMinConstraints = true
     ) { icon() }

@@ -22,7 +22,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import com.lvl3234.material4.state.DevModeController
 import com.lvl3234.material4.ui.Material4Tokens
-import com.lvl3234.material4.ui.m4HeadShape
+import com.lvl3234.material4.ui.m4Shape
 
 /** Painel com as cores do tema por cima da tela. Aparece só com o modo dev e a opção do inspetor ligados. */
 @Composable
@@ -33,9 +33,9 @@ fun TokenOverlay(modifier: Modifier = Modifier) {
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = m4HeadShape(top = 28.dp, bottom = 12.dp),
+        shape = m4Shape(28.dp),
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         FlowRow(
             modifier = Modifier.padding(16.dp),
@@ -52,7 +52,7 @@ fun TokenOverlay(modifier: Modifier = Modifier) {
 private fun Swatch(name: String, color: Color, modifier: Modifier) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         Surface(
-            shape = m4HeadShape(top = 12.dp, bottom = 5.dp),
+            shape = m4Shape(8.dp),
             color = color,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurfaceVariant)
         ) { Spacer(Modifier.size(24.dp)) }

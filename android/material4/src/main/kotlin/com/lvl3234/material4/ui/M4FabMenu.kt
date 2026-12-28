@@ -3,12 +3,14 @@ package com.lvl3234.material4.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -33,10 +35,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -50,7 +50,7 @@ import com.lvl3234.material4.R
 class M4Item(val label: String, val icon: @Composable () -> Unit)
 
 /**
- * Botão flutuante em flor. Ao tocar, vira círculo, o "+" gira até virar "×" e os [items] sobem um após o outro.
+ * Botão flutuante. Ao tocar, vira círculo, o "+" gira até virar "×" e os [items] sobem um após o outro.
  * Voltar também fecha.
  */
 @Composable
@@ -62,10 +62,9 @@ fun M4FabMenu(
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
-    val glow = LocalM4Glow.current
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectIsPressedAsState()
-    val morph = animateFloatAsState(if (expanded || pressed) 1f else 0f, Material4Tokens.motion(), label = "m4_fab_morph")
+    val radius by animateDpAsState(if (expanded || pressed) 32.dp else 20.dp, Material4Tokens.motion(), label = "m4_fab_corner")
     val state = stringResource(if (expanded) R.string.m4_expanded else R.string.m4_collapsed)
 
     BackHandler(expanded) { expanded = false }
@@ -83,7 +82,7 @@ fun M4FabMenu(
             ) {
                 Surface(
                     onClick = { expanded = false; onSelect(index) },
-                    shape = m4HeadShape(top = 22.dp, bottom = 10.dp),
+                    shape = M4Pill,
                     color = colors.surfaceContainerHigh,
                     contentColor = colors.onSurface
                 ) {
@@ -104,17 +103,8 @@ fun M4FabMenu(
             modifier = Modifier
                 .semantics { contentDescription = label; stateDescription = state }
                 .clickable(interactions, indication = null, role = Role.Button) { expanded = !expanded }
-                .size(68.dp)
-                .morphBody(
-                    from = M4MorphShape.Flower,
-                    to = M4MorphShape.Circle,
-                    body = colors.surfaceContainerHigh,
-                    accent = colors.primary,
-                    rim = lerp(colors.primary, Color.White, 0.6f),
-                    morph = { morph.value },
-                    halo = { if (glow) 1f else 0f },
-                    level = { 1f }
-                ),
+                .size(64.dp)
+                .background(colors.primary, m4Shape(radius)),
             contentAlignment = Alignment.Center
         ) {
             val turn = animateFloatAsState(if (expanded) 135f else 0f, Material4Tokens.motion(), label = "m4_fab_turn")

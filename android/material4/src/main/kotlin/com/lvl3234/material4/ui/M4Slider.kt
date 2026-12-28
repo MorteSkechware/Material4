@@ -1,6 +1,7 @@
 package com.lvl3234.material4.ui
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
@@ -20,14 +21,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.addOutline
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -58,6 +58,7 @@ fun M4Slider(
     val latest by rememberUpdatedState(current)
     // O arraste soma sobre a posição do dedo, sem esperar a tela redesenhar com o valor novo.
     val dragged = remember { floatArrayOf(0f) }
+    val fill = remember { Path() }
 
     Box(
         modifier = modifier
@@ -81,36 +82,40 @@ fun M4Slider(
                 reverseDirection = rtl,
                 onDragStarted = { dragged[0] = latest }
             )
-            .drawWithCache {
-                val shape = m4HeadShape(top = 24.dp, bottom = 10.dp)
-                val outline = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache)) }
-                val fill = Path()
-                val stroke = 1.5.dp.toPx()
-                val wave = 4.dp.toPx()
-                onDrawBehind {
-                    drawPath(outline, colors.surfaceContainerHigh)
-                    val level = shown.value.coerceIn(0f, 1f)
-                    val edge = size.width * level
-                    val bend = wave * sin(level * PI.toFloat())
-                    fill.reset()
-                    fill.moveTo(0f, 0f)
-                    for (step in 0..16) {
-                        val y = step / 16f
-                        fill.lineTo(edge + bend * sin((y * 2f + level * 4f) * PI.toFloat()), y * size.height)
-                    }
-                    fill.lineTo(0f, size.height)
-                    fill.close()
-                    clipPath(outline) {
-                        scale(if (rtl) -1f else 1f, 1f) { drawPath(fill, colors.primary, alpha = ProgressAlpha + 0.1f) }
-                    }
-                    drawPath(outline, lerp(colors.outline, lerp(colors.primary, Color.White, 0.4f), level), style = Stroke(stroke))
-                }
-            },
+            .clip(m4Shape(20.dp))
+            .background(colors.surfaceContainerHigh)
+            .drawBehind { drawPath(fill.setFill(size, shown.value, rtl), colors.primary) },
         contentAlignment = Alignment.CenterStart
     ) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, color = colors.onSurface)
-            Text("${progressPercent(current)}%", style = MaterialTheme.typography.titleSmall, color = colors.onSurface)
+        val labels = @Composable { color: Color, labelModifier: Modifier ->
+            Row(labelModifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, color = color)
+                Text("${progressPercent(current)}%", style = MaterialTheme.typography.titleSmall, color = color)
+            }
         }
+        labels(colors.onSurface, Modifier)
+        // Cópia recortada na parte cheia, para o texto trocar de cor exatamente na onda.
+        labels(
+            colors.onPrimary,
+            Modifier.matchParentSize().drawWithContent {
+                clipPath(fill.setFill(size, shown.value, rtl)) { this@drawWithContent.drawContent() }
+            }
+        )
     }
+}
+
+/** Área cheia até [level], com a borda em onda. A onda some nas pontas, para vazio e cheio ficarem exatos. */
+private fun Path.setFill(size: Size, level: Float, rtl: Boolean): Path {
+    reset()
+    val filled = level.coerceIn(0f, 1f)
+    val bend = size.height * 0.07f * sin(filled * PI.toFloat())
+    fun x(value: Float) = if (rtl) size.width - value else value
+    moveTo(x(0f), 0f)
+    for (step in 0..16) {
+        val y = step / 16f
+        lineTo(x(size.width * filled + bend * sin((y * 2f + filled * 4f) * PI.toFloat())), y * size.height)
+    }
+    lineTo(x(0f), size.height)
+    close()
+    return this
 }

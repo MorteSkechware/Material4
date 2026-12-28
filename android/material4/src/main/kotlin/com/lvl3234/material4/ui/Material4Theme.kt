@@ -12,6 +12,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 
 /** Valores de tokens/material4-tokens.json. Um teste falha se os dois divergirem. */
 object Material4Tokens {
@@ -75,15 +76,15 @@ private val DarkNeon = darkColorScheme(
     outlineVariant = Material4Tokens.Outline
 )
 
-/** Títulos com mais peso que os do Material 3, para guiar o olhar. Textos corridos não mudam. */
+/** Títulos grandes mais compactos e com mais peso que os do Material 3. Textos corridos não mudam. */
 private val Emphasized = Typography().run {
     copy(
-        displayLarge = displayLarge.copy(fontWeight = FontWeight.Bold),
-        displayMedium = displayMedium.copy(fontWeight = FontWeight.Bold),
-        displaySmall = displaySmall.copy(fontWeight = FontWeight.Bold),
-        headlineLarge = headlineLarge.copy(fontWeight = FontWeight.Bold),
-        headlineMedium = headlineMedium.copy(fontWeight = FontWeight.Bold),
-        headlineSmall = headlineSmall.copy(fontWeight = FontWeight.Bold),
+        displayLarge = displayLarge.copy(fontWeight = FontWeight.SemiBold, letterSpacing = (-0.03).em),
+        displayMedium = displayMedium.copy(fontWeight = FontWeight.SemiBold, letterSpacing = (-0.03).em),
+        displaySmall = displaySmall.copy(fontWeight = FontWeight.SemiBold, letterSpacing = (-0.03).em),
+        headlineLarge = headlineLarge.copy(fontWeight = FontWeight.SemiBold, letterSpacing = (-0.02).em),
+        headlineMedium = headlineMedium.copy(fontWeight = FontWeight.SemiBold, letterSpacing = (-0.02).em),
+        headlineSmall = headlineSmall.copy(fontWeight = FontWeight.SemiBold, letterSpacing = (-0.02).em),
         titleLarge = titleLarge.copy(fontWeight = FontWeight.SemiBold),
         titleMedium = titleMedium.copy(fontWeight = FontWeight.SemiBold),
         titleSmall = titleSmall.copy(fontWeight = FontWeight.SemiBold),

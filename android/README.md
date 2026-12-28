@@ -142,7 +142,7 @@ As ideias do Material 3 Expressive, desenhadas no estilo do Material 4. A aba �
 | --- | --- |
 | `M4ButtonGroup` | Escolha única; a opção escolhida enche e empurra as vizinhas |
 | `M4SplitButton` | Ação principal e menu com outras ações |
-| `M4FabMenu` | Botão flutuante em flor que abre ações em sequência |
+| `M4FabMenu` | Botão flutuante que abre ações em sequência |
 | `M4IconButton` | Botão só com ícone, comum ou liga/desliga, que muda de forma |
 | `M4LoadingIndicator` | Espera curta, com formas que se transformam |
 | `M4NavigationBar`, `M4FloatingToolbar` | Navegação no rodapé e barra flutuante de ferramentas |
@@ -155,11 +155,10 @@ Os movimentos usam duas molas: `Material4Tokens.motion()` para posição e forma
 
 ### Identidade visual
 
-Os componentes usam três elementos próprios, tirados do robô de progresso:
-
-- **Silhueta:** topo em cúpula e base firme (`m4HeadShape`).
-- **Nível:** a cor enche de baixo para cima ao tocar, ligar ou carregar, no lugar da ondulação do Material 3.
-- **Neon:** contorno claro com halo. O halo é desligado no perfil reduzido.
+- **Forma:** cantos iguais, com curva contínua (`m4Shape(raio)`), ou totalmente redondos (`M4Pill`). Ao tocar, os cantos mudam.
+- **Cor:** lisa e sem contorno. A cor cheia marca a ação principal, e um tom suave dela, as secundárias.
+- **Brilho:** só no progresso, para ele se destacar. Fica desligado no perfil reduzido.
+- **Ícones de apps:** `AppIcon`, na biblioteca de funções, dá o mesmo recorte a todos, até aos antigos.
 
 O progresso nunca é uma barra reta: a peça enche por dentro, com a superfície em onda, enquanto o contorno acende da base ao topo. Na desinstalação é o inverso: a peça fica vermelha, começa cheia e esvazia de 100% a 0%. A notificação (`NotificationCapsule`) é translúcida, sem contorno, com um ícone pequeno que pode ser trocado em `icon`. O texto que acompanha (`ProgressCaption`) fica solto abaixo da peça, sem caixa nem porcentagem.
 

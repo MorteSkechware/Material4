@@ -27,10 +27,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -62,7 +62,7 @@ fun NotificationCapsule(
 ) {
     Surface(
         onClick = { onOpen(item) },
-        shape = m4HeadShape(top = 24.dp, bottom = 10.dp),
+        shape = m4Shape(26.dp),
         color = capsuleColor(),
         contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = modifier.fillMaxWidth()
@@ -94,7 +94,10 @@ fun NotificationCapsule(
                     onClick = { onDismiss(item.id) },
                     modifier = Modifier.semantics { contentDescription = dismissLabel }
                 ) {
-                    Text("×", style = MaterialTheme.typography.titleLarge, modifier = Modifier.clearAndSetSemantics {})
+                    Icon(
+                        painterResource(R.drawable.m4_ic_add), null,
+                        Modifier.size(20.dp).graphicsLayer { rotationZ = 45f }, tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }
@@ -120,7 +123,7 @@ fun NotificationCapsule(
     ) {
         Surface(
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            shape = m4HeadShape(top = 20.dp, bottom = 9.dp),
+            shape = M4Pill,
             color = capsuleColor(),
             contentColor = MaterialTheme.colorScheme.onSurface
         ) {
@@ -148,7 +151,7 @@ private fun CapsuleIcon(@DrawableRes drawable: Int) {
         painter = painterResource(drawable),
         contentDescription = null,
         modifier = Modifier
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f), m4HeadShape(top = 12.dp, bottom = 6.dp))
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f), m4Shape(10.dp))
             .padding(5.dp),
         tint = MaterialTheme.colorScheme.primary
     )

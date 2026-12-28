@@ -34,10 +34,10 @@ fun M4GhostDrawer(
     modifier: Modifier = Modifier,
     fromEnd: Boolean = false,
     width: Dp = 280.dp,
-    cornerRadius: Dp = 36.dp,
-    containerColor: Color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+    cornerRadius: Dp = 32.dp,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
-    borderColor: Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
+    borderColor: Color = Color.Transparent,
     scrimColor: Color = Color.Black.copy(alpha = 0.45f),
     animationDurationMillis: Int = 220,
     content: @Composable ColumnScope.() -> Unit

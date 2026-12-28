@@ -7,10 +7,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** Apps fixados na tela inicial, na ordem em que foram fixados e guardados no aparelho. */
-class PinnedApps(context: Context) {
+/**
+ * Apps fixados na tela inicial, na ordem em que foram fixados e guardados no aparelho.
+ *
+ * @param initial usado só enquanto a pessoa não fixou nem desafixou nada.
+ */
+class PinnedApps(context: Context, initial: () -> List<String> = { emptyList() }) {
     private val prefs = context.getSharedPreferences("material4_home", Context.MODE_PRIVATE)
-    private val _packages = MutableStateFlow(prefs.getString(KEY, null)?.split(',')?.filter(String::isNotEmpty).orEmpty())
+    private val _packages = MutableStateFlow(prefs.getString(KEY, null)?.split(',')?.filter(String::isNotEmpty) ?: initial())
     val packages: StateFlow<List<String>> = _packages.asStateFlow()
 
     /** Fixa ou desafixa. Com a tela cheia, o fixado mais antigo dá lugar ao novo. */

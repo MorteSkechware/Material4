@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -44,10 +43,10 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.lvl3234.material4.R
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -58,8 +57,8 @@ data class DockAppItem(
     val label: String
 )
 
-private val ItemSize = 64.dp
-private val MaxRadius = 140.dp
+/** Folga entre os apps e a borda do disco. */
+private val DiscMargin = 18.dp
 private const val FlingSeconds = 0.12f
 private const val FlingTimeoutMillis = 60L
 
@@ -69,7 +68,7 @@ private const val FlingTimeoutMillis = 60L
  * Tocar fora da roda ou voltar chama [onDismiss].
  *
  * @param enteringFromBottom direção da transição: true entra por baixo, false entra por cima.
- * @param icon conteúdo de cada círculo. O padrão mostra a inicial do app.
+ * @param icon desenho de cada app, que ocupa todo o espaço recebido. O padrão mostra a inicial.
  */
 @Composable
 fun RotaryAppDockSheet(
@@ -92,7 +91,7 @@ fun RotaryAppDockSheet(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.6f))
+                    .background(Color.Black.copy(alpha = 0.4f))
                     .clickable(
                         interactionSource = null,
                         indication = null,
@@ -141,10 +140,13 @@ private fun RotaryWheel(
         modifier = Modifier.navigationBarsPadding().padding(16.dp),
         contentAlignment = Alignment.Center
     ) {
-        val radius = minOf(MaxRadius, (maxWidth - ItemSize) / 2)
+        // Acompanha a largura, para a roda não ficar perdida em telas largas ou com zoom baixo.
+        val itemSize = (maxWidth * 0.17f).coerceIn(48.dp, 84.dp)
+        val radius = minOf(itemSize * 2.2f, (maxWidth - itemSize) / 2 - DiscMargin)
         Box(
             modifier = Modifier
-                .size(radius * 2 + ItemSize)
+                .size((radius + DiscMargin) * 2 + itemSize)
+                .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.9f), CircleShape)
                 .semantics {
                     customActions = listOf(
                         CustomAccessibilityAction(next) { settle(position.value.roundToInt() + 1); true },
@@ -184,7 +186,7 @@ private fun RotaryWheel(
             Text(
                 text = focused.label,
                 style = MaterialTheme.typography.titleMedium,
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -204,7 +206,7 @@ private fun RotaryWheel(
                     HoldableIcon(
                         label = app.label,
                         onClick = { onSelectApp(app) },
-                        preview = { DockIcon { icon(app) } },
+                        preview = { icon(app) },
                         actions = actions(app),
                         modifier = Modifier
                             .offset {
@@ -213,17 +215,15 @@ private fun RotaryWheel(
                                 IntOffset((sin(rad) * r).roundToInt(), (-cos(rad) * r).roundToInt())
                             }
                             .graphicsLayer {
-                                if (!tierConfig.isLowSpec) {
-                                    val degrees = angle()
-                                    val height = ((cos(Math.toRadians(degrees.toDouble())) + 1) / 2).toFloat()
-                                    alpha = 0.45f + 0.55f * height
-                                    rotationZ = degrees * 0.15f
-                                }
+                                // O app no topo é o que está em foco: maior que os outros.
+                                val near = (1f - abs(angle()) / degreesPerApp).coerceIn(0f, 1f)
+                                scaleX = 0.88f + 0.24f * near
+                                scaleY = scaleX
                             }
-                            .size(ItemSize)
+                            .size(itemSize)
                             .semantics { contentDescription = app.label }
                     ) {
-                        DockIcon(if (tierConfig.enableDynamicShadows) 6.dp else 0.dp) { icon(app) }
+                        Box(Modifier.size(itemSize), propagateMinConstraints = true) { icon(app) }
                     }
                 }
             }
@@ -232,22 +232,12 @@ private fun RotaryWheel(
 }
 
 @Composable
-private fun DockIcon(elevation: Dp = 0.dp, icon: @Composable () -> Unit) {
-    Surface(
-        modifier = Modifier.size(ItemSize),
-        shape = CircleShape,
-        color = Material4Tokens.SurfaceElevated,
-        shadowElevation = elevation
-    ) {
-        Box(contentAlignment = Alignment.Center) { icon() }
-    }
-}
-
-@Composable
 private fun DockInitial(app: DockAppItem) {
-    Text(
-        text = app.label.take(1).uppercase(),
-        style = MaterialTheme.typography.titleLarge,
-        color = MaterialTheme.colorScheme.primary
-    )
+    Box(Modifier.background(MaterialTheme.colorScheme.outline, m4Shape(16.dp)), contentAlignment = Alignment.Center) {
+        Text(
+            text = app.label.take(1).uppercase(),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.primary
+        )
+    }
 }

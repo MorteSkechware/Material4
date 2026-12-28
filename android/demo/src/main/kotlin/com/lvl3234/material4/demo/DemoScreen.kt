@@ -2,9 +2,7 @@ package com.lvl3234.material4.demo
 
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,7 +15,6 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -34,14 +31,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.lvl3234.material4.apps.loadAppIcon
+import com.lvl3234.material4.apps.AppIcon
 import com.lvl3234.material4.apps.loadInstalledApps
 import com.lvl3234.material4.apps.openApp
 import com.lvl3234.material4.apps.openAppInfo
@@ -68,6 +63,7 @@ import com.lvl3234.material4.ui.M4Switch
 import com.lvl3234.material4.ui.NotificationCapsule
 import com.lvl3234.material4.ui.ProgressCaption
 import com.lvl3234.material4.ui.RotaryAppDockSheet
+import com.lvl3234.material4.ui.m4Shape
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
@@ -127,7 +123,7 @@ fun DemoScreen() {
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displaySmall)
             if (screen == 0) {
                 Surface(
-                    shape = RoundedCornerShape(24.dp),
+                    shape = m4Shape(28.dp),
                     color = MaterialTheme.colorScheme.surfaceContainer,
                     modifier = Modifier.toggleable(
                         devMode, role = Role.Switch, onValueChange = DevModeController::setEnabled
@@ -159,17 +155,17 @@ fun DemoScreen() {
                     }
                 }
                 UpgradeSample(tier, apps.take(4))
-                M4Button(stringResource(R.string.demo_open_dock), { openDock(true) }, Modifier.fillMaxWidth())
+                M4Button(stringResource(R.string.demo_open_dock), { openDock(true) }, Modifier.fillMaxWidth(), style = M4ButtonStyle.Secondary)
                 M4GhostButton(stringResource(R.string.demo_open_menu), { menuOpen = true }, Modifier.fillMaxWidth())
             } else {
                 Gallery(onMessage = ::showMessage)
             }
             // Espaço para a barra e o botão flutuante não cobrirem o fim da tela.
-            Spacer(Modifier.height(if (screen == 0) 88.dp else 168.dp))
+            Spacer(Modifier.height(if (screen == 0) 112.dp else 184.dp))
         }
 
         Column(
-            modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 104.dp),
+            modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 124.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             NotificationCapsule(capsuleMessage)
@@ -183,7 +179,7 @@ fun DemoScreen() {
                     label = stringResource(R.string.gallery_create),
                     items = tools,
                     onSelect = { showMessage(tools[it].label) },
-                    modifier = Modifier.padding(20.dp)
+                    modifier = Modifier.padding(horizontal = 20.dp)
                 )
             }
             M4NavigationBar(screenItems(), screen, { screen = it })
@@ -283,7 +279,7 @@ private fun UpgradeSample(tier: DeviceTierConfig, apps: List<DockAppItem>) {
         }
     }
 
-    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+    Surface(shape = m4Shape(28.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -322,6 +318,7 @@ private fun UpgradeSample(tier: DeviceTierConfig, apps: List<DockAppItem>) {
                         text = stringResource(R.string.demo_uninstall_start),
                         onClick = { simulate(DevModeController::startUninstall, uninstallDone) },
                         modifier = Modifier.fillMaxWidth(),
+                        style = M4ButtonStyle.Secondary,
                         destructive = true
                     )
                 }
@@ -354,13 +351,3 @@ private fun demoNotifications() = listOf(
         isDevAlert = true
     )
 )
-
-@Composable
-private fun AppIcon(app: DockAppItem) {
-    val context = LocalContext.current
-    val sizePx = with(LocalDensity.current) { 64.dp.roundToPx() }
-    val icon by produceState<ImageBitmap?>(null, app.packageName) {
-        value = withContext(Dispatchers.IO) { loadAppIcon(context, app.packageName, sizePx) }
-    }
-    Box(Modifier.size(44.dp)) { icon?.let { Image(it, contentDescription = null) } }
-}

@@ -4,11 +4,17 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.drawable.AdaptiveIconDrawable
+import android.graphics.drawable.Drawable
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toArgb
 import com.lvl3234.material4.ui.DockAppItem
+import com.lvl3234.material4.ui.Material4Tokens
 
 /** Apps que o usuário pode abrir, em ordem alfabética. Chame fora da thread principal. */
 fun loadInstalledApps(context: Context): List<DockAppItem> {
@@ -40,11 +46,38 @@ fun Context.openAppInfo(app: DockAppItem) =
 fun Context.requestUninstall(app: DockAppItem) =
     startActivity(Intent(Intent.ACTION_DELETE, Uri.fromParts("package", app.packageName, null)))
 
-/** Ícone no tamanho em que será desenhado, ou null se o app foi removido. */
+/**
+ * Ícone quadrado e sem recorte, para quem desenha aplicar a sua forma, ou null se o app foi removido.
+ * Ícones adaptáveis preenchem todo o espaço. Os antigos também, se já forem quadrados; os de forma livre ficam
+ * menores, sobre um fundo do tema.
+ */
 fun loadAppIcon(context: Context, packageName: String, sizePx: Int): ImageBitmap? = runCatching {
     val drawable = context.packageManager.getApplicationIcon(packageName)
     val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
-    drawable.setBounds(0, 0, sizePx, sizePx)
-    drawable.draw(Canvas(bitmap))
+    val canvas = Canvas(bitmap)
+    if (Build.VERSION.SDK_INT >= 26 && drawable is AdaptiveIconDrawable) {
+        // As camadas têm 108 dp, e só os 72 dp do centro aparecem.
+        val bleed = sizePx / 4
+        listOfNotNull(drawable.background, drawable.foreground).forEach { it.drawIn(canvas, -bleed, sizePx + bleed) }
+    } else {
+        drawable.drawIn(canvas, 0, sizePx)
+        if (!bitmap.fillsSquare()) {
+            canvas.drawColor(Material4Tokens.SurfaceElevated.toArgb())
+            val margin = sizePx / 8
+            drawable.drawIn(canvas, margin, sizePx - margin)
+        }
+    }
     bitmap.asImageBitmap()
 }.getOrNull()
+
+private fun Drawable.drawIn(canvas: Canvas, start: Int, end: Int) {
+    setBounds(start, start, end, end)
+    draw(canvas)
+}
+
+/** Olha perto dos cantos, já dentro da curva que a forma do Material 4 vai recortar. */
+private fun Bitmap.fillsSquare(): Boolean {
+    val near = width / 12
+    val far = width - 1 - near
+    return listOf(near to near, far to near, near to far, far to far).all { (x, y) -> Color.alpha(getPixel(x, y)) > 200 }
+}

@@ -1,6 +1,6 @@
 # Material 4
 
-Um sistema de design com visual neon próprio: formas que se transformam, cor que enche por dentro das peças e contornos que acendem. Tem um módulo para Android, em Kotlin e Jetpack Compose, e uma versão web em preparação, em HTML, CSS e JavaScript.
+Um sistema de design com visual próprio: cantos de curva contínua, cores lisas e um progresso que enche por dentro das peças e acende o contorno. Tem um módulo para Android, em Kotlin e Jetpack Compose, e uma versão web em preparação, em HTML, CSS e JavaScript.
 
 ![Ícone de app e robô enchendo em verde durante o download e esvaziando em vermelho na desinstalação](docs/img/progresso.png)
 
@@ -17,13 +17,13 @@ O app mostra todas as peças funcionando. O download e a desinstalação dentro 
 
 ## Usar como tela inicial
 
-![Tela inicial com relógio, instalação em andamento e apps fixados; lista com busca; opções ao segurar um app](docs/img/tela-inicial.png)
+![Tela inicial com relógio, instalação em andamento e apps fixados; lista com busca; opções ao segurar um app; dock circular](docs/img/tela-inicial.png)
 
 O app **Material 4 Início** substitui a tela inicial do celular:
 
-- Arraste para cima, ou toque no botão da grade, para ver todos os apps e buscar.
+- Arraste para cima, ou toque na busca, para ver todos os apps e buscar.
 - Segure um app para abrir, fixar na tela inicial, ver as informações ou desinstalar.
-- O botão ao lado abre o dock circular com os apps fixados, até oito.
+- O botão verde abre o dock circular com os apps fixados, até oito.
 - Instalações em andamento aparecem com o ícone do app enchendo, do Android 10 em diante.
 
 Instale, abra e toque em “Usar como tela inicial”. Para voltar à anterior, abra as configurações do Android, busque por “app de início” e escolha a outra. Ainda não há widgets, pastas nem apps do perfil de trabalho.
@@ -33,12 +33,13 @@ Instale, abra e toque em “Usar como tela inicial”. Para voltar à anterior, 
 - **Progresso sem barra reta.** A peça enche por dentro, com a superfície em onda, enquanto o contorno acende.
 - **Desinstalar é o inverso.** Tudo fica vermelho, começa cheio e esvazia até 0%.
 - **O ícone do app é o download.** Ele começa cinza e ganha cor de baixo para cima.
+- **Ícones iguais.** Todos os apps ganham o mesmo recorte, sem caixa em volta.
 - **Movimento com molas.** As formas se transformam ao toque, de modo suave.
 - **Leve em aparelhos simples.** Com até 4 GB de RAM ou Android anterior ao 12, brilho, sombras e desfoque são desligados.
 
 ## Peças
 
-![Grupo de botões, botão dividido, botões de ícone, controle deslizante, barras, lista, menu flutuante, tamanhos de botão, formas e carregamento](docs/img/pecas.png)
+![Tela inicial do app de demonstração e galeria com botões, controle deslizante, barras, lista e menu flutuante](docs/img/pecas.png)
 
 | Grupo | Peças |
 | --- | --- |
@@ -47,13 +48,13 @@ Instale, abra e toque em “Usar como tela inicial”. Para voltar à anterior, 
 | Progresso | `AppIconProgress`, `AndroidHeadProgress`, `Material4UpgradeProgress`, `ProgressCaption`, `M4LoadingIndicator` |
 | Avisos | `NotificationCapsule`, `M4ConfirmDialog`, `M4MessageDialog` |
 | Controles e listas | `M4Switch`, `M4Slider`, `M4SegmentedList` |
-| Formas | `M4MorphShape`, `m4HeadShape` |
+| Formas | `M4MorphShape`, `m4Shape`, `M4Pill` |
 
 ### Segurar um ícone
 
 O ícone aparece maior em um cartão logo acima, com o nome e as opções.
 
-<img src="docs/img/segurar-icone.png" alt="Cartão com o ícone Câmera ampliado e as opções Abrir e Informações, acima do dock circular" width="360">
+<img src="docs/img/segurar-icone.png" alt="Cartão com o ícone Contatos ampliado e as opções Abrir, Fixar, Informações e Desinstalar" width="360">
 
 ### Notificação
 
@@ -79,7 +80,7 @@ dependencyResolutionManagement {
 }
 
 // build.gradle.kts do app
-dependencies { implementation("com.lvl3234.material4:materiais:2.1.0") }
+dependencies { implementation("com.lvl3234.material4:materiais:3.0.0") }
 ```
 
 Depois, envolva a tela com o tema:
@@ -122,7 +123,7 @@ cd android
 
 ## Situação
 
-- O módulo Android está na versão 2.1.0, com testes automáticos.
+- O módulo Android está na versão 3.0.0, com testes automáticos.
 - Próximas peças: barra do topo, campo de texto, filtros, abas, carrossel, data e hora.
 - A versão web está em revisão e ainda não faz parte da branch principal.
 

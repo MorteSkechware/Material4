@@ -4,26 +4,34 @@ import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.rememberTransition
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
@@ -31,7 +39,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
@@ -43,16 +50,26 @@ import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import com.lvl3234.material4.R
 
-/** Opção mostrada ao segurar um ícone. */
-data class M4IconAction(val label: String, val onClick: () -> Unit)
+/**
+ * Opção de um menu.
+ *
+ * @param icon desenho no fim da linha.
+ * @param destructive mostra em vermelho, para ações que não podem ser desfeitas.
+ */
+class M4IconAction(
+    val label: String,
+    val icon: (@Composable () -> Unit)? = null,
+    val destructive: Boolean = false,
+    val onClick: () -> Unit
+)
 
-private val PreviewSize = 64.dp
+private val PreviewSize = 56.dp
 /** Folga em volta do cartão, para a sombra e a mola não serem cortadas pela janela. */
 private val CardMargin = 12.dp
 
 /**
  * Ícone que afunda de leve ao toque. Ao segurar, ele aparece maior em um cartão logo acima, com o nome
- * e as [actions]. Sem espaço acima, o cartão aparece abaixo. Tocar fora ou voltar fecha.
+ * e as [actions], uma por linha. Sem espaço acima, o cartão aparece abaixo. Tocar fora ou voltar fecha.
  *
  * @param preview desenho mostrado no cartão. Deve ocupar todo o espaço que recebe.
  * @param content o ícone na tela.
@@ -99,29 +116,39 @@ private fun PreviewCard(
     preview: @Composable () -> Unit
 ) {
     AnchoredCard(open, label) {
-        Column(
-            modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 20.dp, bottom = if (actions.isEmpty()) 16.dp else 4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Box(Modifier.size(PreviewSize), propagateMinConstraints = true) { preview() }
-            Text(
-                text = label,
-                modifier = Modifier.widthIn(max = 240.dp).padding(horizontal = 8.dp),
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (actions.isNotEmpty()) {
-                FlowRow(Modifier.widthIn(max = 280.dp), horizontalArrangement = Arrangement.Center) {
-                    actions.forEach { action ->
-                        M4Button(
-                            text = action.label,
-                            onClick = { open.targetState = false; action.onClick() },
-                            style = M4ButtonStyle.Text
-                        )
-                    }
+        Column(Modifier.width(IntrinsicSize.Max).widthIn(min = 220.dp, max = 280.dp)) {
+            Row(
+                modifier = Modifier.padding(start = 16.dp, end = 20.dp, top = 16.dp, bottom = if (actions.isEmpty()) 16.dp else 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(Modifier.size(PreviewSize), propagateMinConstraints = true) { preview() }
+                Text(label, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            if (actions.isNotEmpty()) ActionRows(actions) { open.targetState = false }
+        }
+    }
+}
+
+/** Opções de um cartão, uma por linha, com o ícone no fim. */
+@Composable
+internal fun ActionRows(actions: List<M4IconAction>, onClose: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Column(Modifier.width(IntrinsicSize.Max).widthIn(min = 200.dp).padding(8.dp)) {
+        actions.forEach { action ->
+            CompositionLocalProvider(LocalContentColor provides if (action.destructive) colors.errorText else colors.onSurface) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(m4Shape(16.dp))
+                        .clickable(role = Role.Button) { onClose(); action.onClick() }
+                        .heightIn(min = 48.dp)
+                        .padding(horizontal = 14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(24.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(action.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                    action.icon?.let { Box(Modifier.size(22.dp), propagateMinConstraints = true) { it() } }
                 }
             }
         }
@@ -154,7 +181,7 @@ internal fun AnchoredCard(open: MutableTransitionState<Boolean>, label: String, 
                 }
                 .padding(CardMargin)
                 .semantics { paneTitle = label },
-            shape = m4HeadShape(top = 32.dp, bottom = 14.dp),
+            shape = m4Shape(28.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             shadowElevation = if (LocalM4Glow.current) 8.dp else 0.dp
         ) {

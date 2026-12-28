@@ -39,18 +39,18 @@ fun M4Drawer(
     modifier: Modifier = Modifier,
     fromEnd: Boolean = false,
     width: Dp = 280.dp,
-    cornerRadius: Dp = 36.dp,
-    containerColor: Color = MaterialTheme.colorScheme.surface,
+    cornerRadius: Dp = 32.dp,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
-    borderColor: Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
+    borderColor: Color = Color.Transparent,
     tonalElevation: Dp = 4.dp,
     animationDurationMillis: Int = 240,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val shape = if (fromEnd) {
-        RoundedCornerShape(topStart = cornerRadius, bottomStart = 14.dp)
+        RoundedCornerShape(topStart = cornerRadius, bottomStart = cornerRadius)
     } else {
-        RoundedCornerShape(topEnd = cornerRadius, bottomEnd = 14.dp)
+        RoundedCornerShape(topEnd = cornerRadius, bottomEnd = cornerRadius)
     }
 
     // Os deslocamentos são físicos, então o lado se inverte em idiomas da direita para a esquerda.
@@ -76,7 +76,7 @@ fun M4Drawer(
             color = containerColor,
             contentColor = contentColor,
             tonalElevation = tonalElevation,
-            border = BorderStroke(1.dp, borderColor)
+            border = if (borderColor.alpha > 0f) BorderStroke(1.dp, borderColor) else null
         ) {
             Column(
                 modifier = Modifier

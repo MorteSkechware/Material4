@@ -39,7 +39,7 @@ fun Material4UpgradeProgress(
         modifier = modifier
             .then(if (value != null) Modifier.progressSemantics(value) else Modifier.progressSemantics())
             .size(96.dp)
-            .progressBody(rememberProgressLook(value, isUninstalling), m4HeadShape(top = 40.dp, bottom = 19.dp))
+            .progressBody(rememberProgressLook(value, isUninstalling), m4Shape(32.dp))
             .padding(8.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -58,10 +58,14 @@ internal fun shownLevel(progress: Float?, isUninstalling: Boolean): Float? =
 /** Aparência de um progresso em andamento: o nível já animado, o trecho aceso do contorno e a cor. */
 internal class ProgressLook(val level: () -> Float, val lit: Lit, val accent: Color)
 
-/** [level] vem de [shownLevel]; null deixa um trecho girando no contorno. Com [isUninstalling], usa a cor de erro. */
+/** Com [isUninstalling], usa a cor de erro e, sem porcentagem, já começa cheio. */
 @Composable
-internal fun rememberProgressLook(level: Float?, isUninstalling: Boolean): ProgressLook {
-    val accent = with(MaterialTheme.colorScheme) { if (isUninstalling) error else primary }
+internal fun rememberProgressLook(level: Float?, isUninstalling: Boolean): ProgressLook =
+    rememberProgressLook(level, with(MaterialTheme.colorScheme) { if (isUninstalling) error else primary }, isUninstalling)
+
+/** [level] vem de [shownLevel]; null deixa um trecho girando no contorno. */
+@Composable
+internal fun rememberProgressLook(level: Float?, accent: Color, isUninstalling: Boolean = false): ProgressLook {
     // Sem porcentagem, já parte do lado certo: a desinstalação começa cheia.
     val shown = animateFloatAsState(level ?: if (isUninstalling) 1f else 0f, Material4Tokens.motion(), label = "m4_progress")
     val busy = if (level == null) rememberBusy() else null
@@ -86,7 +90,7 @@ internal fun Modifier.progressBody(look: ProgressLook, shape: Shape): Modifier {
         shape = shape,
         body = colors.surfaceContainerHigh,
         accent = look.accent,
-        rim = lerp(look.accent, Color.White, 0.4f),
+        rim = lerp(look.accent, Color.White, 0.2f),
         rimWidth = 2.dp,
         track = colors.outline,
         fillAlpha = ProgressAlpha,

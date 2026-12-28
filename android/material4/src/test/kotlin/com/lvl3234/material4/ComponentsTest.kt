@@ -1,5 +1,8 @@
 package com.lvl3234.material4.ui
 
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.graphics.addOutline
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -476,5 +479,21 @@ class ComponentsTest {
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.waitForIdle()
         compose.onNodeWithText("Item").assertDoesNotExist()
+    }
+
+    @Test
+    fun `forma tem cantos iguais, ocupa todo o espaco e vira pilula`() {
+        val size = Size(200f, 100f)
+        fun path(radius: Int) = Path().apply { addOutline(m4Shape(radius.dp).createOutline(size, LayoutDirection.Ltr, Density(1f))) }
+        for (radius in listOf(0, 20, 50, 999)) assertEquals(Rect(Offset.Zero, size), path(radius).getBounds())
+        fun inside(radius: Int, x: Float, y: Float) = path(radius).asAndroidPath().let { shape ->
+            val region = android.graphics.Region()
+            region.setPath(shape, android.graphics.Region(0, 0, 200, 100))
+            region.contains(x.toInt(), y.toInt())
+        }
+        for ((x, y) in listOf(4f to 4f, 195f to 4f, 4f to 95f, 195f to 95f)) {
+            assertEquals("canto reto", true, inside(0, x, y))
+            assertEquals("canto redondo", false, inside(999, x, y))
+        }
     }
 }

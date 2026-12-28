@@ -14,7 +14,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lvl3234.material4.apps.AppIcon
 import com.lvl3234.material4.apps.activeInstalls
+import com.lvl3234.material4.apps.essentialApps
 import com.lvl3234.material4.apps.installedApps
 import com.lvl3234.material4.apps.isDefaultHome
 import com.lvl3234.material4.apps.openApp
@@ -36,7 +38,7 @@ class HomeActivity : ComponentActivity() {
         DevModeController.init(this)
         val bars = SystemBarStyle.dark(Color.TRANSPARENT)
         enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
-        val pinned = PinnedApps(this)
+        val pinned = PinnedApps(this) { essentialApps(this) }
         setContent {
             val tier by DevModeController.tierConfig.collectAsStateWithLifecycle()
             // null enquanto a primeira leitura não termina, para não mostrar "vazio" por engano.

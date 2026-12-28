@@ -1,6 +1,7 @@
 package com.lvl3234.material4.ui
 
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -36,7 +37,7 @@ class M4ListRow(
 /** Lista em blocos separados que formam um só conjunto. O bloco tocado se destaca, arredondando os cantos. */
 @Composable
 fun M4SegmentedList(rows: List<M4ListRow>, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         rows.forEachIndexed { index, row ->
             Segment(row, first = index == 0, last = index == rows.lastIndex)
         }
@@ -48,7 +49,7 @@ private fun Segment(row: M4ListRow, first: Boolean, last: Boolean) {
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectIsPressedAsState()
     val top = corner(if (pressed || first) 28.dp else 6.dp)
-    val bottom = corner(if (pressed) 28.dp else if (last) 12.dp else 6.dp)
+    val bottom = corner(if (pressed || last) 28.dp else 6.dp)
     Surface(
         onClick = row.onClick,
         modifier = Modifier.fillMaxWidth(),
@@ -58,13 +59,16 @@ private fun Segment(row: M4ListRow, first: Boolean, last: Boolean) {
         interactionSource = interactions
     ) {
         Row(
-            modifier = Modifier.heightIn(min = 64.dp).padding(horizontal = 20.dp, vertical = 10.dp),
+            modifier = Modifier.heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             row.icon?.let { icon ->
                 CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) {
-                    Box(Modifier.size(24.dp), propagateMinConstraints = true) { icon() }
+                    Box(
+                        Modifier.size(40.dp).background(MaterialTheme.colorScheme.run { tonal(primary) }, m4Shape(14.dp)).padding(9.dp),
+                        propagateMinConstraints = true
+                    ) { icon() }
                 }
             }
             Column(Modifier.weight(1f)) {

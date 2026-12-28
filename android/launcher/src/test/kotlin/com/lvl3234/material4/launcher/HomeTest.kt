@@ -64,7 +64,7 @@ class HomeTest {
     fun `mostra so os fixados e abre ao tocar`() {
         show()
         compose.onNodeWithText("Agenda").assertDoesNotExist()
-        compose.onNodeWithText("Mapas").performClick()
+        compose.onNodeWithContentDescription("Mapas").performClick()
         assertEquals(listOf("abrir Mapas"), done)
     }
 
