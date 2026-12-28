@@ -25,7 +25,6 @@ src/core/boot.js                  Inicialização, cria window.M4App
 src/components/m4-components.css  Componentes
 src/components/m4-components.js   Tabs, modal e snackbar
 src/dev/                          Perfis de uso e painel do modo dev
-perf/                             Medição de desempenho em uso contínuo
 src/dashboard/                    Interface do Dashboard e teste de API
 ```
 
@@ -73,10 +72,6 @@ M4DevPanel.registerSection({
 ```
 
 Em `file://` o navegador não deixa ler as regras CSS. Nesse caso o painel indica os tokens prováveis, comparando os valores finais.
-
-## Desempenho
-
-A seção **Desempenho** do modo dev mostra fluidez e memória no próprio aparelho. Os limites verificados por testes automáticos estão em [`perf/`](perf/README.md).
 
 ## WebView (Android e Sketchware Pro)
 
