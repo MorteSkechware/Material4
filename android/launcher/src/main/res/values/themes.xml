@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mostra o papel de parede do aparelho atrás da tela inicial. -->
+    <style name="Theme.Material4Home" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowShowWallpaper">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+    </style>
+
+    <style name="Theme.Material4Settings" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/settings_background</item>
+    </style>
+    <color name="settings_background">#0E1117</color>
+</resources>

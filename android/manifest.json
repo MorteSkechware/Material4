@@ -1,0 +1,38 @@
+{
+  "name": "Material 4 Dev Upgrade",
+  "version": "4.0.0",
+  "base": "custom-ui-system",
+  "targets": {
+    "android_min_sdk": 24,
+    "android_target_sdk": 35,
+    "low_spec_fallback": true
+  },
+  "features": {
+    "synced_dev_mode": true,
+    "quick_settings_tile": true,
+    "bottom_sheet_inspector": true,
+    "rotary_circular_dock": true,
+    "directional_screen_transitions": true,
+    "dynamic_focus_label": true,
+    "solid_low_spec_fallback": true,
+    "notification_capsule": true,
+    "android_head_progress": true,
+    "reusable_button": true,
+    "confirmation_dialog": true,
+    "message_dialog": true,
+    "ghost_button": true,
+    "drawer": true,
+    "ghost_drawer": true,
+    "token_overlay": true,
+    "shared_upgrade_state": true,
+    "uninstall_progress": true,
+    "app_icon_progress": true,
+    "icon_hold_preview": true,
+    "expressive_components": true,
+    "separate_functions_library": true,
+    "home_launcher": true,
+    "phone_settings": true,
+    "quick_panel": true,
+    "phone_notifications": true
+  }
+}
