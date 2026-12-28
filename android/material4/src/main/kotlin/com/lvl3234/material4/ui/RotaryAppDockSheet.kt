@@ -48,7 +48,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.lvl3234.material4.R
-import com.lvl3234.material4.state.DeviceTierConfig
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin

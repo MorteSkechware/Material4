@@ -15,6 +15,19 @@ Funciona do Android 7 em diante.
 
 O app mostra todas as peças funcionando. O download e a desinstalação dentro dele são simulações.
 
+## Usar como tela inicial
+
+![Tela inicial com relógio, instalação em andamento e apps fixados; lista com busca; opções ao segurar um app](docs/img/tela-inicial.png)
+
+O app **Material 4 Início** substitui a tela inicial do celular:
+
+- Arraste para cima, ou toque no botão da grade, para ver todos os apps e buscar.
+- Segure um app para abrir, fixar na tela inicial, ver as informações ou desinstalar.
+- O botão ao lado abre o dock circular com os apps fixados, até oito.
+- Instalações em andamento aparecem com o ícone do app enchendo, do Android 10 em diante.
+
+Instale, abra e toque em “Usar como tela inicial”. Para voltar à anterior, abra as configurações do Android, busque por “app de início” e escolha a outra. Ainda não há widgets, pastas nem apps do perfil de trabalho.
+
 ## O que torna o Material 4 diferente
 
 - **Progresso sem barra reta.** A peça enche por dentro, com a superfície em onda, enquanto o contorno acende.
@@ -50,14 +63,23 @@ Translúcida, sem contorno e com um ícone pequeno, que também pode mostrar um 
 
 ## Usar no seu app Android
 
-Copie a pasta [`android/material4`](android/material4) para o seu projeto, traga as versões de [`libs.versions.toml`](android/gradle/libs.versions.toml) e inclua o módulo:
+São duas bibliotecas, e você escolhe quanto quer usar:
+
+| Biblioteca | O que traz |
+| --- | --- |
+| `com.lvl3234.material4:materiais` | Só o visual: tema, botões, progresso, notificação, dock, busca e as outras peças |
+| `com.lvl3234.material4:funcoes` | Modo dev, tile, inspetor, lista de apps, instalações e tela inicial. Já inclui os materiais |
+
+Elas ainda não estão em um repositório público. Gere os pacotes com `./gradlew publishAllPublicationsToPacoteRepository`, dentro de `android/`, e copie `android/build/maven` para o seu projeto:
 
 ```kotlin
 // settings.gradle.kts
-include(":material4")
+dependencyResolutionManagement {
+    repositories { maven(uri("maven")); google(); mavenCentral() }
+}
 
 // build.gradle.kts do app
-dependencies { implementation(project(":material4")) }
+dependencies { implementation("com.lvl3234.material4:materiais:2.1.0") }
 ```
 
 Depois, envolva a tela com o tema:
@@ -92,16 +114,16 @@ O teste de API também precisa da permissão `INTERNET`.
 
 ```bash
 cd android
-./gradlew :demo:assembleRelease             # gera o APK
-./gradlew :material4:testDebugUnitTest      # roda os testes
+./gradlew :demo:assembleRelease :launcher:assembleRelease   # gera os dois APKs
+./gradlew testDebugUnitTest                                 # roda os testes
 ```
 
 É preciso ter o JDK 17 ou mais novo e o SDK 36 do Android.
 
 ## Situação
 
-- O módulo Android está na versão 2.0.0, com testes automáticos.
-- Próximas peças: barra do topo, campo de texto, busca, filtros, abas, carrossel, data e hora.
+- O módulo Android está na versão 2.1.0, com testes automáticos.
+- Próximas peças: barra do topo, campo de texto, filtros, abas, carrossel, data e hora.
 - A versão web está em revisão e ainda não faz parte da branch principal.
 
 ## Créditos

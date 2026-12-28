@@ -1,5 +1,6 @@
 package com.lvl3234.material4
 
+import android.content.ComponentName
 import android.content.Context
 import android.service.quicksettings.Tile
 import com.lvl3234.material4.state.DevModeController
@@ -133,6 +134,13 @@ class DevModeTest {
         DevModeController.setEnabled(false)
         assertEquals(Tile.STATE_INACTIVE, service.qsTile.state)
         service.onStopListening()
+    }
+
+    @Test
+    fun `tile do manifesto aponta para a classe certa`() {
+        val context: Context = RuntimeEnvironment.getApplication()
+        val service = context.packageManager.getServiceInfo(ComponentName(context, DevModeTileService::class.java), 0)
+        assertEquals(DevModeTileService::class.java.name, service.name)
     }
 
     @Test

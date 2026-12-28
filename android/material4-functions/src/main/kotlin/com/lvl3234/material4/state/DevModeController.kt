@@ -1,20 +1,12 @@
 package com.lvl3234.material4.state
 
-import android.app.ActivityManager
 import android.content.Context
 import android.content.SharedPreferences
-import android.os.Build
+import com.lvl3234.material4.ui.DeviceTierConfig
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-
-data class DeviceTierConfig(
-    val isLowSpec: Boolean,
-    val enableBlur: Boolean,
-    val enableDynamicShadows: Boolean,
-    val maxVisibleDockItems: Int
-)
 
 /** Upgrade ou desinstalação em andamento. [progress] vai de 0 a 1, ou é null enquanto a porcentagem não for conhecida. */
 data class UpgradeState(
@@ -36,7 +28,7 @@ object DevModeController {
     private val _inspectorSheetOpen = MutableStateFlow(false)
     val inspectorSheetOpen: StateFlow<Boolean> = _inspectorSheetOpen.asStateFlow()
 
-    private val _tierConfig = MutableStateFlow(tierFor(lowSpec = false))
+    private val _tierConfig = MutableStateFlow(DeviceTierConfig.of(ramMb = Int.MAX_VALUE, sdkInt = Int.MAX_VALUE))
     val tierConfig: StateFlow<DeviceTierConfig> = _tierConfig.asStateFlow()
 
     private val _rotaryDockOpen = MutableStateFlow(false)
@@ -66,9 +58,7 @@ object DevModeController {
         prefs = stored
         _isEnabled.value = stored.getBoolean(KEY_ENABLED, false)
 
-        val memory = ActivityManager.MemoryInfo()
-        (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).getMemoryInfo(memory)
-        detectDeviceTier((memory.totalMem / (1024 * 1024)).toInt(), Build.VERSION.SDK_INT)
+        _tierConfig.value = DeviceTierConfig.detect(context)
     }
 
     fun setEnabled(enabled: Boolean) {
@@ -130,15 +120,8 @@ object DevModeController {
 
     /** Calcula o perfil do aparelho e o publica em [tierConfig]. */
     fun detectDeviceTier(ramMb: Int, sdkInt: Int): DeviceTierConfig {
-        val config = tierFor(lowSpec = ramMb <= 4096 || sdkInt < 31)
+        val config = DeviceTierConfig.of(ramMb, sdkInt)
         _tierConfig.value = config
         return config
     }
-
-    private fun tierFor(lowSpec: Boolean) = DeviceTierConfig(
-        isLowSpec = lowSpec,
-        enableBlur = !lowSpec,
-        enableDynamicShadows = !lowSpec,
-        maxVisibleDockItems = if (lowSpec) 6 else 10
-    )
 }

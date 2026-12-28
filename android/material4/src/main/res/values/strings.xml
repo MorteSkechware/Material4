@@ -1,20 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="m4_tile_label">M4 Dev</string>
-    <string name="m4_tile_on">Ativo</string>
-    <string name="m4_tile_off">Desligado</string>
-    <string name="m4_inspector_title">Inspetor do Material 4</string>
-    <string name="m4_inspector_dev_mode">Modo dev</string>
-    <string name="m4_inspector_tokens">Mostrar cores na tela</string>
-    <string name="m4_inspector_theme">Tema</string>
-    <string name="m4_inspector_tier">Perfil do aparelho</string>
-    <string name="m4_inspector_tier_low">Reduzido</string>
-    <string name="m4_inspector_tier_full">Completo</string>
-    <string name="m4_inspector_blur">Desfoque</string>
-    <string name="m4_inspector_shadows">Sombras</string>
-    <string name="m4_inspector_dock_items">Apps visíveis no dock</string>
-    <string name="m4_on">Ligado</string>
-    <string name="m4_off">Desligado</string>
     <string name="m4_dock_close">Fechar dock</string>
     <string name="m4_dock_next">Próximo app</string>
     <string name="m4_dock_previous">App anterior</string>
@@ -31,5 +16,6 @@
     <string name="m4_more_options">Mais opções</string>
     <string name="m4_expanded">Aberto</string>
     <string name="m4_collapsed">Fechado</string>
+    <string name="m4_search_clear">Limpar busca</string>
     <string name="m4_drawer_close">Fechar gaveta</string>
 </resources>

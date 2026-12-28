@@ -9,12 +9,9 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.lvl3234.material4.state.DevModeController
 
 /** Valores de tokens/material4-tokens.json. Um teste falha se os dois divergirem. */
 object Material4Tokens {
@@ -95,9 +92,8 @@ private val Emphasized = Typography().run {
 }
 
 @Composable
-fun Material4Theme(content: @Composable () -> Unit) {
-    val tier by DevModeController.tierConfig.collectAsState()
+fun Material4Theme(tierConfig: DeviceTierConfig = rememberDeviceTier(), content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = DarkNeon, typography = Emphasized) {
-        CompositionLocalProvider(LocalM4Glow provides tier.enableBlur, content = content)
+        CompositionLocalProvider(LocalM4Glow provides tierConfig.enableBlur, content = content)
     }
 }

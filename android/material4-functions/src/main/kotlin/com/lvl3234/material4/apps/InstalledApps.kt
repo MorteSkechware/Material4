@@ -1,4 +1,4 @@
-package com.lvl3234.material4.demo
+package com.lvl3234.material4.apps
 
 import android.content.Context
 import android.content.Intent
@@ -32,6 +32,13 @@ fun Context.openApp(app: DockAppItem) {
 /** Tela do sistema com os detalhes do app, onde também dá para desinstalar. */
 fun Context.openAppInfo(app: DockAppItem) =
     startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", app.packageName, null)))
+
+/**
+ * Abre a confirmação do sistema para desinstalar o app.
+ * O app que chama precisa declarar a permissão `REQUEST_DELETE_PACKAGES`.
+ */
+fun Context.requestUninstall(app: DockAppItem) =
+    startActivity(Intent(Intent.ACTION_DELETE, Uri.fromParts("package", app.packageName, null)))
 
 /** Ícone no tamanho em que será desenhado, ou null se o app foi removido. */
 fun loadAppIcon(context: Context, packageName: String, sizePx: Int): ImageBitmap? = runCatching {

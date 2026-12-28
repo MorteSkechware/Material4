@@ -1,4 +1,4 @@
-package com.lvl3234.material4.ui
+package com.lvl3234.material4.dev
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +21,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import com.lvl3234.material4.state.DevModeController
+import com.lvl3234.material4.ui.Material4Tokens
+import com.lvl3234.material4.ui.m4HeadShape
 
 /** Painel com as cores do tema por cima da tela. Aparece só com o modo dev e a opção do inspetor ligados. */
 @Composable

@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    `maven-publish`
 }
 
 android {
@@ -21,6 +22,7 @@ android {
         }
     }
     lint { targetSdk = 35 }
+    publishing { singleVariant("release") { withSourcesJar() } }
 }
 
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
@@ -29,10 +31,19 @@ dependencies {
     api(platform(libs.androidx.compose.bom))
     api(libs.androidx.compose.material3)
     implementation(libs.androidx.activity.compose)
-    implementation(libs.kotlinx.coroutines.android)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+}
+
+publishing {
+    publications.register<MavenPublication>("release") {
+        groupId = "com.lvl3234.material4"
+        artifactId = "materiais"
+        version = providers.gradleProperty("material4.version").get()
+        afterEvaluate { from(components["release"]) }
+    }
+    repositories.maven(rootProject.layout.buildDirectory.dir("maven")) { name = "pacote" }
 }

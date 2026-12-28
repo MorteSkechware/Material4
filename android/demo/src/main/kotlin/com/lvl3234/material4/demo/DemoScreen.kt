@@ -41,11 +41,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lvl3234.material4.apps.loadAppIcon
+import com.lvl3234.material4.apps.loadInstalledApps
+import com.lvl3234.material4.apps.openApp
+import com.lvl3234.material4.apps.openAppInfo
+import com.lvl3234.material4.apps.pick
+import com.lvl3234.material4.dev.DevInspectorSheet
+import com.lvl3234.material4.dev.TokenOverlay
 import com.lvl3234.material4.state.DevModeController
-import com.lvl3234.material4.state.DeviceTierConfig
 import com.lvl3234.material4.ui.AndroidHeadProgress
 import com.lvl3234.material4.ui.AppIconProgress
-import com.lvl3234.material4.ui.DevInspectorSheet
+import com.lvl3234.material4.ui.DeviceTierConfig
 import com.lvl3234.material4.ui.DockAppItem
 import com.lvl3234.material4.ui.HoldableIcon
 import com.lvl3234.material4.ui.M4Button
@@ -62,7 +68,6 @@ import com.lvl3234.material4.ui.M4Switch
 import com.lvl3234.material4.ui.NotificationCapsule
 import com.lvl3234.material4.ui.ProgressCaption
 import com.lvl3234.material4.ui.RotaryAppDockSheet
-import com.lvl3234.material4.ui.TokenOverlay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin

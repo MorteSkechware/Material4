@@ -42,10 +42,8 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.lvl3234.material4.state.DevModeController
 import kotlin.math.cos
 import kotlin.math.sin
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -66,16 +64,13 @@ class ComponentsTest {
     private var visible by mutableStateOf(true)
     private val selected = mutableListOf<String>()
 
-    @After
-    fun reset() = DevModeController.setEnabled(false)
-
     private fun showDock(lowSpec: Boolean = false) = compose.setContent {
         Material4Theme {
             RotaryAppDockSheet(
                 visible = visible,
                 apps = apps,
                 enteringFromBottom = true,
-                tierConfig = DevModeController.detectDeviceTier(if (lowSpec) 2048 else 8192, 35),
+                tierConfig = DeviceTierConfig.of(if (lowSpec) 2048 else 8192, 35),
                 onSelectApp = { selected += it.label },
                 onDismiss = { visible = false },
                 icon = {}
@@ -137,7 +132,7 @@ class ComponentsTest {
             Material4Theme {
                 NotificationCapsule(
                     item = M4NotificationItem("42", "Backup", "Concluído"),
-                    tierConfig = DevModeController.tierConfig.value,
+                    tierConfig = DeviceTierConfig.of(8192, 35),
                     onOpen = { opened += it.id },
                     onDismiss = { dismissed += it }
                 )
@@ -157,7 +152,7 @@ class ComponentsTest {
         var progress by mutableStateOf(0.29f)
         var error by mutableStateOf(false)
         compose.setContent {
-            Material4Theme { AndroidHeadProgress(progress, DevModeController.tierConfig.value, isError = error) }
+            Material4Theme { AndroidHeadProgress(progress, DeviceTierConfig.of(8192, 35), isError = error) }
         }
         compose.onNodeWithContentDescription("Progresso: 29%").assertIsDisplayed()
         progress = 0.999f
@@ -228,7 +223,7 @@ class ComponentsTest {
 
     @Test
     fun `desinstalacao esvazia de 100 a 0`() {
-        val tier = DevModeController.detectDeviceTier(8192, 35)
+        val tier = DeviceTierConfig.of(8192, 35)
         var progress by mutableStateOf(0f)
         compose.setContent {
             Material4Theme {
@@ -285,7 +280,7 @@ class ComponentsTest {
 
     @Test
     fun `progresso NaN aparece como desconhecido ou zero`() {
-        val tier = DevModeController.detectDeviceTier(2048, 35)
+        val tier = DeviceTierConfig.of(2048, 35)
         compose.mainClock.autoAdvance = false
         compose.setContent {
             Material4Theme {
@@ -309,7 +304,7 @@ class ComponentsTest {
                     visible = true,
                     apps = apps,
                     enteringFromBottom = true,
-                    tierConfig = DevModeController.detectDeviceTier(8192, 35),
+                    tierConfig = DeviceTierConfig.of(8192, 35),
                     onSelectApp = { selected += it.label },
                     onDismiss = {},
                     actions = { app -> listOf(M4IconAction("Informações") { chosen += app.label }) }
@@ -440,15 +435,6 @@ class ComponentsTest {
     }
 
     @Test
-    fun `painel mostra as cores do tema`() {
-        DevModeController.setEnabled(true)
-        DevModeController.setTokenOverlay(true)
-        compose.setContent { Material4Theme { TokenOverlay() } }
-        compose.onNodeWithText("#2EE6A6").assertIsDisplayed()
-        compose.onNodeWithText("SurfaceContainer").assertIsDisplayed()
-    }
-
-    @Test
     fun `chave liga e desliga`() {
         var on by mutableStateOf(false)
         compose.setContent { Material4Theme { M4Switch(on, { on = it }, Modifier.testTag("switch")) } }
@@ -490,19 +476,5 @@ class ComponentsTest {
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.waitForIdle()
         compose.onNodeWithText("Item").assertDoesNotExist()
-    }
-
-    @Test
-    fun `inspetor aparece so com o modo dev ativo`() {
-        val tier = DevModeController.detectDeviceTier(8192, 35)
-        compose.setContent { Material4Theme { DevInspectorSheet(tier) } }
-        compose.onNodeWithText("Inspetor do Material 4").assertDoesNotExist()
-
-        DevModeController.setEnabled(true)
-        DevModeController.setInspectorSheetOpen(true)
-        compose.onNodeWithText("Inspetor do Material 4").assertIsDisplayed()
-
-        compose.onNodeWithText("Modo dev").performClick()
-        compose.onNodeWithText("Inspetor do Material 4").assertDoesNotExist()
     }
 }

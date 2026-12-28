@@ -35,7 +35,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lvl3234.material4.R
-import com.lvl3234.material4.state.DeviceTierConfig
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos

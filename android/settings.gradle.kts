@@ -14,4 +14,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "material4-android"
-include(":material4", ":demo")
+include(":material4", ":material4-functions", ":demo", ":launcher")

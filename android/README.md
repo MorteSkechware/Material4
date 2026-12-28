@@ -4,18 +4,20 @@ Conceito do modo dev em Kotlin e Jetpack Compose: tile nas Configurações rápi
 
 ## Como rodar
 
-Abra a pasta `android/` no Android Studio e execute `demo`, ou use a linha de comando com o SDK 36 instalado:
+Abra a pasta `android/` no Android Studio e execute `demo` ou `launcher`, ou use a linha de comando com o SDK 36 instalado:
 
 | Comando | O que faz |
 | --- | --- |
 | `./gradlew :demo:assembleRelease` | Gera o APK de demonstração, assinado com a chave de debug |
-| `./gradlew :material4:testDebugUnitTest` | Roda os testes, sem precisar de celular ou emulador |
+| `./gradlew :launcher:assembleRelease` | Gera o APK da tela inicial |
+| `./gradlew publishAllPublicationsToPacoteRepository` | Gera as duas bibliotecas em `build/maven` |
+| `./gradlew testDebugUnitTest` | Roda os testes, sem precisar de celular ou emulador |
 
 Para usar o tile, abra as Configurações rápidas do celular, toque em editar e arraste “M4 Dev” para o painel.
 
 ### Assinatura
 
-Sem configuração, o demo sai assinado com a chave de debug, que serve para instalar mas não para publicar. Para usar a sua chave, crie `keystore.properties` nesta pasta:
+Sem configuração, os dois apps saem assinados com a chave de debug, que serve para instalar mas não para publicar. Para usar a sua chave, crie `keystore.properties` nesta pasta:
 
 ```properties
 storeFile=/caminho/da/chave.jks
@@ -33,17 +35,27 @@ O APK leva as quatro arquiteturas, porque a parte nativa soma só 37 KB. Para a 
 ```text
 manifest.json                  Descrição do conceito
 tokens/material4-tokens.json   Tema material4-dark-neon
-material4/                     Biblioteca
-  state/DevModeController.kt     Estado do modo dev e perfil do aparelho
-  systemui/DevModeTileService.kt Tile das Configurações rápidas
-  ui/                            Tema, dock, inspetor, painel de cores, cápsula, progresso, botões, diálogos e gaveta
+material4/                     Biblioteca de materiais (com.lvl3234.material4:materiais)
+  ui/                            Tema, perfil do aparelho e todas as peças visuais
+material4-functions/           Biblioteca de funções (com.lvl3234.material4:funcoes), usa a de materiais
+  state/                         Estado do modo dev
+  systemui/                      Tile das Configurações rápidas
+  dev/                           Inspetor e painel de cores
+  apps/                          Apps instalados, instalações em andamento e tela inicial padrão
 demo/                          App de demonstração
+launcher/                      Tela inicial (Material 4 Início)
 scripts/pack-zip.ps1           Gera o zip do pacote (Windows)
 ```
 
 Ao mudar uma cor no JSON, mude também em `ui/Material4Theme.kt`. Um teste falha se os dois ficarem diferentes.
 
 ## Uso
+
+`Material4Theme` funciona sozinho: ele descobre se o aparelho é simples e desliga os efeitos pesados. Para decidir por conta própria, passe `DeviceTierConfig.of(ramMb, sdkInt)`.
+
+A biblioteca de funções acrescenta ao seu app o tile e a permissão para ver os apps com ícone. Para usar `requestUninstall`, declare também `REQUEST_DELETE_PACKAGES`. `activeInstalls` só recebe dados quando o app é a tela inicial padrão, do Android 10 em diante.
+
+O exemplo abaixo usa as duas:
 
 ```kotlin
 DevModeController.init(this)              // no onCreate da Activity

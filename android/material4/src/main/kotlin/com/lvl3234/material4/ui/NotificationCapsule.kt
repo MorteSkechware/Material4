@@ -37,7 +37,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lvl3234.material4.R
-import com.lvl3234.material4.state.DeviceTierConfig
 
 data class M4NotificationItem(
     val id: String,

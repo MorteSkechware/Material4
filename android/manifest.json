@@ -1,6 +1,6 @@
 {
   "name": "Material 4 Dev Upgrade",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "base": "custom-ui-system",
   "targets": {
     "android_min_sdk": 24,
@@ -28,6 +28,8 @@
     "uninstall_progress": true,
     "app_icon_progress": true,
     "icon_hold_preview": true,
-    "expressive_components": true
+    "expressive_components": true,
+    "separate_functions_library": true,
+    "home_launcher": true
   }
 }

@@ -1,4 +1,4 @@
-package com.lvl3234.material4.ui
+package com.lvl3234.material4.dev
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,9 +20,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.lvl3234.material4.R
+import com.lvl3234.material4.functions.R
 import com.lvl3234.material4.state.DevModeController
-import com.lvl3234.material4.state.DeviceTierConfig
+import com.lvl3234.material4.ui.DeviceTierConfig
+import com.lvl3234.material4.ui.M4Switch
+import com.lvl3234.material4.ui.Material4Tokens
 
 /** Inspetor em bottom sheet. Aparece só com o modo dev ativo e o inspetor aberto. */
 @OptIn(ExperimentalMaterial3Api::class)
