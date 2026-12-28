@@ -28,5 +28,8 @@
     <string name="m4_dialog_cancel">Cancelar</string>
     <string name="m4_dialog_ok">Entendi</string>
     <string name="m4_icon_options">Mostrar opções</string>
+    <string name="m4_more_options">Mais opções</string>
+    <string name="m4_expanded">Aberto</string>
+    <string name="m4_collapsed">Fechado</string>
     <string name="m4_drawer_close">Fechar gaveta</string>
 </resources>

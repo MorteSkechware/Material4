@@ -24,6 +24,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -50,10 +51,12 @@ import com.lvl3234.material4.ui.HoldableIcon
 import com.lvl3234.material4.ui.M4Button
 import com.lvl3234.material4.ui.M4ButtonStyle
 import com.lvl3234.material4.ui.M4ConfirmDialog
+import com.lvl3234.material4.ui.M4FabMenu
 import com.lvl3234.material4.ui.M4GhostButton
 import com.lvl3234.material4.ui.M4GhostDrawer
 import com.lvl3234.material4.ui.M4IconAction
 import com.lvl3234.material4.ui.M4MessageDialog
+import com.lvl3234.material4.ui.M4NavigationBar
 import com.lvl3234.material4.ui.M4NotificationItem
 import com.lvl3234.material4.ui.M4Switch
 import com.lvl3234.material4.ui.NotificationCapsule
@@ -87,6 +90,21 @@ fun DemoScreen() {
     val openLabel = stringResource(R.string.demo_icon_open)
     val infoLabel = stringResource(R.string.demo_icon_info)
 
+    val scrolls = List(2) { rememberScrollState() }
+    var screen by rememberSaveable { mutableIntStateOf(0) }
+    val scope = rememberCoroutineScope()
+    var message by remember { mutableStateOf<Job?>(null) }
+    val tools = toolItems()
+
+    fun showMessage(text: String) {
+        message?.cancel()
+        message = scope.launch {
+            DevModeController.showCapsule(text)
+            delay(2000)
+            DevModeController.showCapsule(null)
+        }
+    }
+
     fun openDock(bottom: Boolean) {
         fromBottom = bottom
         DevModeController.setRotaryDockOpen(true)
@@ -96,56 +114,74 @@ fun DemoScreen() {
         Column(
             modifier = Modifier
                 .then(if (dockOpen && tier.enableBlur) Modifier.blur(12.dp) else Modifier)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrolls[screen])
                 .safeDrawingPadding()
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displaySmall)
-            Surface(
-                shape = RoundedCornerShape(24.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                modifier = Modifier.toggleable(
-                    devMode, role = Role.Switch, onValueChange = DevModeController::setEnabled
-                )
-            ) {
-                Row(
-                    modifier = Modifier.padding(20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
+            if (screen == 0) {
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    modifier = Modifier.toggleable(
+                        devMode, role = Role.Switch, onValueChange = DevModeController::setEnabled
+                    )
                 ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.demo_dev_mode), style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            stringResource(R.string.demo_dev_mode_hint),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                    Row(
+                        modifier = Modifier.padding(20.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.demo_dev_mode), style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                stringResource(R.string.demo_dev_mode_hint),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        M4Switch(checked = devMode, onCheckedChange = null)
+                    }
+                }
+                demoNotifications().forEach { item ->
+                    AnimatedVisibility(item.id !in dismissed && (devMode || !item.isDevAlert)) {
+                        NotificationCapsule(
+                            item = item,
+                            tierConfig = tier,
+                            onOpen = { if (it.isDevAlert) DevModeController.setInspectorSheetOpen(true) else openDock(true) },
+                            onDismiss = { dismissed = dismissed + it }
                         )
                     }
-                    M4Switch(checked = devMode, onCheckedChange = null)
                 }
+                UpgradeSample(tier, apps.take(4))
+                M4Button(stringResource(R.string.demo_open_dock), { openDock(true) }, Modifier.fillMaxWidth())
+                M4GhostButton(stringResource(R.string.demo_open_menu), { menuOpen = true }, Modifier.fillMaxWidth())
+            } else {
+                Gallery(onMessage = ::showMessage)
             }
-            demoNotifications().forEach { item ->
-                AnimatedVisibility(item.id !in dismissed && (devMode || !item.isDevAlert)) {
-                    NotificationCapsule(
-                        item = item,
-                        tierConfig = tier,
-                        onOpen = { if (it.isDevAlert) DevModeController.setInspectorSheetOpen(true) else openDock(true) },
-                        onDismiss = { dismissed = dismissed + it }
-                    )
-                }
-            }
-            UpgradeSample(tier, apps.take(4))
-            M4Button(stringResource(R.string.demo_open_dock), { openDock(true) }, Modifier.fillMaxWidth())
-            M4GhostButton(stringResource(R.string.demo_open_menu), { menuOpen = true }, Modifier.fillMaxWidth())
+            // Espaço para a barra e o botão flutuante não cobrirem o fim da tela.
+            Spacer(Modifier.height(if (screen == 0) 88.dp else 168.dp))
         }
 
         Column(
-            modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(20.dp),
+            modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 104.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             NotificationCapsule(capsuleMessage)
             Spacer(Modifier.weight(1f))
             TokenOverlay()
+        }
+
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom, horizontalAlignment = Alignment.End) {
+            if (screen == 1) {
+                M4FabMenu(
+                    label = stringResource(R.string.gallery_create),
+                    items = tools,
+                    onSelect = { showMessage(tools[it].label) },
+                    modifier = Modifier.padding(20.dp)
+                )
+            }
+            M4NavigationBar(screenItems(), screen, { screen = it })
         }
 
         M4GhostDrawer(visible = menuOpen, onDismissRequest = { menuOpen = false }) {

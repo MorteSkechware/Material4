@@ -18,8 +18,8 @@ android {
         applicationId = "com.lvl3234.material4.demo"
         minSdk = 24
         targetSdk = 35
-        versionCode = 10
-        versionName = "1.8.0"
+        versionCode = 11
+        versionName = "2.0.0"
     }
     signingConfigs {
         if (!keystore.isEmpty) {

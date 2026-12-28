@@ -87,19 +87,51 @@ fun HoldableIcon(
         contentAlignment = Alignment.Center
     ) {
         content()
-        if (open.currentState || open.targetState) {
-            PreviewPopup(label, open, actions, preview)
-        }
+        PreviewCard(label, open, actions, preview)
     }
 }
 
 @Composable
-private fun PreviewPopup(
+private fun PreviewCard(
     label: String,
     open: MutableTransitionState<Boolean>,
     actions: List<M4IconAction>,
     preview: @Composable () -> Unit
 ) {
+    AnchoredCard(open, label) {
+        Column(
+            modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 20.dp, bottom = if (actions.isEmpty()) 16.dp else 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Box(Modifier.size(PreviewSize), propagateMinConstraints = true) { preview() }
+            Text(
+                text = label,
+                modifier = Modifier.widthIn(max = 240.dp).padding(horizontal = 8.dp),
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (actions.isNotEmpty()) {
+                FlowRow(Modifier.widthIn(max = 280.dp), horizontalArrangement = Arrangement.Center) {
+                    actions.forEach { action ->
+                        M4Button(
+                            text = action.label,
+                            onClick = { open.targetState = false; action.onClick() },
+                            style = M4ButtonStyle.Text
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Cartão que cresce a partir do elemento em que está, logo acima dele. Tocar fora ou voltar fecha. */
+@Composable
+internal fun AnchoredCard(open: MutableTransitionState<Boolean>, label: String, content: @Composable () -> Unit) {
+    if (!open.currentState && !open.targetState) return
     var origin by remember { mutableStateOf(TransformOrigin(0.5f, 1f)) }
     val margin = with(LocalDensity.current) { CardMargin.roundToPx() }
     val position = remember(margin) { AboveAnchor(margin) { origin = it } }
@@ -126,32 +158,7 @@ private fun PreviewPopup(
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             shadowElevation = if (LocalM4Glow.current) 8.dp else 0.dp
         ) {
-            Column(
-                modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 20.dp, bottom = if (actions.isEmpty()) 16.dp else 4.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Box(Modifier.size(PreviewSize), propagateMinConstraints = true) { preview() }
-                Text(
-                    text = label,
-                    modifier = Modifier.widthIn(max = 240.dp).padding(horizontal = 8.dp),
-                    style = MaterialTheme.typography.titleMedium,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                if (actions.isNotEmpty()) {
-                    FlowRow(Modifier.widthIn(max = 280.dp), horizontalArrangement = Arrangement.Center) {
-                        actions.forEach { action ->
-                            M4Button(
-                                text = action.label,
-                                onClick = { open.targetState = false; action.onClick() },
-                                style = M4ButtonStyle.Text
-                            )
-                        }
-                    }
-                }
-            }
+            content()
         }
     }
 }

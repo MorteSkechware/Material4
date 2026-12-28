@@ -28,4 +28,27 @@
     <string name="demo_reset_confirm">Reiniciar</string>
     <string name="demo_reset_done_title">Tudo pronto</string>
     <string name="demo_reset_done_message">A demonstração voltou ao começo.</string>
+    <string name="demo_tab_home">Início</string>
+    <string name="demo_tab_pieces">Peças</string>
+    <string name="gallery_group">Grupo de botões</string>
+    <string name="gallery_day">Dia</string>
+    <string name="gallery_week">Semana</string>
+    <string name="gallery_month">Mês</string>
+    <string name="gallery_split">Botão dividido</string>
+    <string name="gallery_send">Enviar</string>
+    <string name="gallery_send_later">Enviar mais tarde</string>
+    <string name="gallery_draft">Salvar rascunho</string>
+    <string name="gallery_icons">Ícones e carregamento</string>
+    <string name="gallery_favorite">Favorito</string>
+    <string name="gallery_share">Compartilhar</string>
+    <string name="gallery_edit">Editar</string>
+    <string name="gallery_slider">Controle deslizante</string>
+    <string name="gallery_volume">Volume</string>
+    <string name="gallery_toolbar">Barra flutuante</string>
+    <string name="gallery_list">Lista em blocos</string>
+    <string name="gallery_sync">Sincronizar</string>
+    <string name="gallery_sync_body">Só um exemplo: nada é enviado.</string>
+    <string name="gallery_favorites">Marcar favorito</string>
+    <string name="gallery_sizes">Tamanhos de botão</string>
+    <string name="gallery_create">Criar</string>
 </resources>

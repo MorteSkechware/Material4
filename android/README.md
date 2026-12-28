@@ -122,6 +122,25 @@ HoldableIcon(
 }
 ```
 
+### Peças expressivas
+
+As ideias do Material 3 Expressive, desenhadas no estilo do Material 4. A aba “Peças” do demo mostra todas funcionando.
+
+| Peça | O que faz |
+| --- | --- |
+| `M4ButtonGroup` | Escolha única; a opção escolhida enche e empurra as vizinhas |
+| `M4SplitButton` | Ação principal e menu com outras ações |
+| `M4FabMenu` | Botão flutuante em flor que abre ações em sequência |
+| `M4IconButton` | Botão só com ícone, comum ou liga/desliga, que muda de forma |
+| `M4LoadingIndicator` | Espera curta, com formas que se transformam |
+| `M4NavigationBar`, `M4FloatingToolbar` | Navegação no rodapé e barra flutuante de ferramentas |
+| `M4Slider` | Ajuste em que a própria peça enche |
+| `M4SegmentedList` | Lista em blocos que se arredondam ao toque |
+| `M4MorphShape` | Seis formas orgânicas, também para recortar imagens |
+| `M4ButtonSize` | Três tamanhos para o `M4Button` |
+
+Os movimentos usam duas molas: `Material4Tokens.motion()` para posição e forma, `effects()` para cor e transparência.
+
 ### Identidade visual
 
 Os componentes usam três elementos próprios, tirados do robô de progresso:

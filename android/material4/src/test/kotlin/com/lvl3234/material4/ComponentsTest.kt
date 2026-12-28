@@ -10,13 +10,18 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertRangeInfoEquals
 import androidx.compose.ui.test.click
@@ -29,7 +34,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -332,6 +339,93 @@ class ComponentsTest {
         assertEquals("cresce a partir do ícone", TransformOrigin(0.15f, 1f), origin)
         assertEquals(IntOffset(200, 110), place(340, 50))
         assertEquals(0f, origin.pivotFractionY)
+    }
+
+    @Test
+    fun `grupo de botoes escolhe uma opcao por vez`() {
+        var index by mutableStateOf(0)
+        compose.setContent { Material4Theme { M4ButtonGroup(listOf("Dia", "Semana"), index, { index = it }) } }
+        compose.onNodeWithText("Dia").assertIsSelected()
+        compose.onNodeWithText("Semana").performClick()
+        compose.onNodeWithText("Semana").assertIsSelected()
+        compose.onNodeWithText("Dia").assertIsNotSelected()
+    }
+
+    @Test
+    fun `botao dividido separa a acao principal do menu`() {
+        val done = mutableListOf<String>()
+        compose.setContent {
+            Material4Theme { M4SplitButton("Enviar", { done += "enviar" }, listOf(M4IconAction("Rascunho") { done += "rascunho" })) }
+        }
+        compose.onNodeWithText("Enviar").performClick()
+        compose.onNodeWithText("Rascunho").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Mais opções").performClick()
+        compose.onNodeWithText("Rascunho").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Rascunho").assertDoesNotExist()
+        assertEquals(listOf("enviar", "rascunho"), done)
+    }
+
+    @Test
+    fun `menu flutuante abre, escolhe e fecha com voltar`() {
+        val chosen = mutableListOf<Int>()
+        compose.setContent {
+            Material4Theme { M4FabMenu("Criar", listOf(M4Item("Nota") {}, M4Item("Foto") {}), { chosen += it }) }
+        }
+        compose.onNodeWithText("Foto").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Criar").performClick()
+        compose.onNodeWithText("Foto").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(1), chosen)
+        compose.onNodeWithText("Foto").assertDoesNotExist()
+
+        compose.onNodeWithContentDescription("Criar").performClick()
+        compose.onNodeWithText("Nota").assertIsDisplayed()
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+        compose.onNodeWithText("Nota").assertDoesNotExist()
+    }
+
+    @Test
+    fun `controle deslizante segue o toque, o arraste e o leitor de tela`() {
+        var value by mutableStateOf(0f)
+        compose.setContent { Material4Theme { M4Slider("Volume", value, { value = it }) } }
+        val slider = compose.onNodeWithContentDescription("Volume")
+        slider.performTouchInput { click(Offset(width * 0.25f, height / 2f)) }
+        assertEquals(0.25f, value, 0.02f)
+        slider.performTouchInput { swipe(Offset(width * 0.25f, height / 2f), Offset(width * 2f, height / 2f)) }
+        assertEquals(1f, value, 0f)
+        slider.performSemanticsAction(SemanticsActions.SetProgress) { it(0.5f) }
+        slider.assertRangeInfoEquals(ProgressBarRangeInfo(0.5f, 0f..1f))
+    }
+
+    @Test
+    fun `barras marcam o item atual`() {
+        var index by mutableStateOf(0)
+        val items = listOf(M4Item("Início") {}, M4Item("Peças") {})
+        compose.setContent {
+            Material4Theme {
+                Column {
+                    M4NavigationBar(items, index, { index = it })
+                    M4FloatingToolbar(items, index, { index = it })
+                }
+            }
+        }
+        compose.onNodeWithText("Peças").performClick()
+        compose.onAllNodesWithContentDescription("Peças").assertCountEquals(1)
+        compose.onNodeWithContentDescription("Peças").assertIsSelected()
+        compose.onNodeWithContentDescription("Início").performClick()
+        assertEquals(0, index)
+    }
+
+    @Test
+    fun `formas ficam dentro do espaco e se transformam por inteiro`() {
+        val size = Size(100f, 100f)
+        for (shape in M4MorphShape.entries) {
+            val bounds = Path().setMorph(size, M4MorphShape.Circle, shape, 1f).getBounds()
+            assertTrue("$shape", bounds.left >= -0.1f && bounds.top >= -0.1f && bounds.right <= 100.1f && bounds.bottom <= 100.1f)
+            assertEquals(bounds, Path().setMorph(size, shape, shape, 0f).getBounds())
+        }
     }
 
     @Test

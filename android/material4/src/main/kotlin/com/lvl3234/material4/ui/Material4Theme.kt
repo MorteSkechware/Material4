@@ -5,12 +5,14 @@ import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.lvl3234.material4.state.DevModeController
 
@@ -42,6 +44,9 @@ object Material4Tokens {
 
     /** Mola única dos movimentos do Material 4 (unified_physics). */
     fun <T> motion(): SpringSpec<T> = spring(RotaryDamping, Spring.StiffnessMediumLow)
+
+    /** Mola sem balanço, para cor e transparência. */
+    fun <T> effects(): SpringSpec<T> = spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMedium)
 }
 
 // Cores de texto: não estão no JSON, foram escolhidas pelo contraste com as cores acima.
@@ -73,10 +78,26 @@ private val DarkNeon = darkColorScheme(
     outlineVariant = Material4Tokens.Outline
 )
 
+/** Títulos com mais peso que os do Material 3, para guiar o olhar. Textos corridos não mudam. */
+private val Emphasized = Typography().run {
+    copy(
+        displayLarge = displayLarge.copy(fontWeight = FontWeight.Bold),
+        displayMedium = displayMedium.copy(fontWeight = FontWeight.Bold),
+        displaySmall = displaySmall.copy(fontWeight = FontWeight.Bold),
+        headlineLarge = headlineLarge.copy(fontWeight = FontWeight.Bold),
+        headlineMedium = headlineMedium.copy(fontWeight = FontWeight.Bold),
+        headlineSmall = headlineSmall.copy(fontWeight = FontWeight.Bold),
+        titleLarge = titleLarge.copy(fontWeight = FontWeight.SemiBold),
+        titleMedium = titleMedium.copy(fontWeight = FontWeight.SemiBold),
+        titleSmall = titleSmall.copy(fontWeight = FontWeight.SemiBold),
+        labelLarge = labelLarge.copy(fontWeight = FontWeight.SemiBold)
+    )
+}
+
 @Composable
 fun Material4Theme(content: @Composable () -> Unit) {
     val tier by DevModeController.tierConfig.collectAsState()
-    MaterialTheme(colorScheme = DarkNeon) {
+    MaterialTheme(colorScheme = DarkNeon, typography = Emphasized) {
         CompositionLocalProvider(LocalM4Glow provides tier.enableBlur, content = content)
     }
 }
