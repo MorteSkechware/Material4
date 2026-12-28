@@ -21,7 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -43,8 +42,6 @@ data class M4NotificationItem(
 /**
  * Notificação em cápsula: tocar abre, o "×" dispensa. Alertas de dev têm contorno na cor primária.
  * Sem [onDismiss], o "×" não aparece.
- * Com [isUpgrading], a própria cápsula enche e o contorno acende até [upgradeProgress], ou gira se for null.
- * Com [isUninstalling], fica vermelha e esvazia conforme [upgradeProgress] avança.
  */
 @Composable
 fun NotificationCapsule(
@@ -52,23 +49,15 @@ fun NotificationCapsule(
     tierConfig: DeviceTierConfig,
     onOpen: (M4NotificationItem) -> Unit,
     onDismiss: ((String) -> Unit)?,
-    modifier: Modifier = Modifier,
-    isUpgrading: Boolean = false,
-    upgradeProgress: Float? = null,
-    isUninstalling: Boolean = false
+    modifier: Modifier = Modifier
 ) {
-    val busy = isUpgrading || isUninstalling
-    val level = if (busy) shownLevel(upgradeProgress, isUninstalling) else null
-    val shape = m4HeadShape(top = 28.dp, bottom = 12.dp)
     Surface(
         onClick = { onOpen(item) },
-        shape = shape,
-        color = if (busy) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = if (busy) null else BorderStroke(1.dp, with(MaterialTheme.colorScheme) { if (item.isDevAlert) primary else outline }),
-        shadowElevation = if (tierConfig.enableDynamicShadows && !busy) 4.dp else 0.dp,
-        modifier = modifier
-            .fillMaxWidth()
-            .then(if (busy) Modifier.progressBody(rememberProgressLook(level, isUninstalling), shape) else Modifier)
+        shape = m4HeadShape(top = 28.dp, bottom = 12.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = BorderStroke(1.dp, with(MaterialTheme.colorScheme) { if (item.isDevAlert) primary else outline }),
+        shadowElevation = if (tierConfig.enableDynamicShadows) 4.dp else 0.dp,
+        modifier = modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier.padding(start = 20.dp, end = if (onDismiss != null) 4.dp else 20.dp, top = 8.dp, bottom = 8.dp),
@@ -86,14 +75,10 @@ fun NotificationCapsule(
                 Text(
                     text = item.body,
                     style = MaterialTheme.typography.bodyMedium,
-                    // Sobre o líquido, o cinza do texto secundário perderia contraste.
-                    color = with(MaterialTheme.colorScheme) { if (busy) onSurface else onSurfaceVariant },
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = if (tierConfig.isLowSpec) 1 else 2,
                     overflow = TextOverflow.Ellipsis
                 )
-            }
-            if (level != null) {
-                Text("${progressPercent(level)}%", style = MaterialTheme.typography.titleMedium)
             }
             if (onDismiss != null) {
                 val dismissLabel = stringResource(R.string.m4_notification_dismiss, item.title)

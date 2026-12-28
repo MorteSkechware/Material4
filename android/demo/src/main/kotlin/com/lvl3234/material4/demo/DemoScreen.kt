@@ -54,6 +54,7 @@ import com.lvl3234.material4.ui.M4MessageDialog
 import com.lvl3234.material4.ui.M4NotificationItem
 import com.lvl3234.material4.ui.M4Switch
 import com.lvl3234.material4.ui.NotificationCapsule
+import com.lvl3234.material4.ui.ProgressCaption
 import com.lvl3234.material4.ui.RotaryAppDockSheet
 import com.lvl3234.material4.ui.TokenOverlay
 import kotlinx.coroutines.Dispatchers
@@ -200,7 +201,7 @@ fun DemoScreen() {
     }
 }
 
-/** Upgrade e desinstalação simulados: o robô, os ícones, a cápsula e o botão mostram o mesmo valor. */
+/** Upgrade e desinstalação simulados: o robô e os ícones mostram o mesmo valor. */
 @Composable
 private fun UpgradeSample(tier: DeviceTierConfig, apps: List<DockAppItem>) {
     val scope = rememberCoroutineScope()
@@ -246,37 +247,27 @@ private fun UpgradeSample(tier: DeviceTierConfig, apps: List<DockAppItem>) {
                 }
             }
             AnimatedVisibility(isUpgrading || isUninstalling) {
-                NotificationCapsule(
-                    item = M4NotificationItem(
-                        "upgrade",
-                        stringResource(if (isUninstalling) R.string.demo_uninstall_title else R.string.demo_upgrade_title),
-                        stringResource(if (isUninstalling) R.string.demo_uninstall_body else R.string.demo_upgrade_body)
-                    ),
-                    tierConfig = tier,
-                    onOpen = {},
-                    onDismiss = null,
-                    isUpgrading = isUpgrading,
-                    upgradeProgress = progress,
-                    isUninstalling = isUninstalling
+                ProgressCaption(
+                    title = stringResource(if (isUninstalling) R.string.demo_uninstall_title else R.string.demo_upgrade_title),
+                    body = stringResource(if (isUninstalling) R.string.demo_uninstall_body else R.string.demo_upgrade_body)
                 )
             }
-            M4Button(
-                text = stringResource(R.string.demo_upgrade_start),
-                onClick = { simulate(DevModeController::startUpgrade, upgradeDone) },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !isUninstalling,
-                loading = isUpgrading,
-                progress = progress
-            )
-            M4Button(
-                text = stringResource(R.string.demo_uninstall_start),
-                onClick = { simulate(DevModeController::startUninstall, uninstallDone) },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !isUpgrading,
-                loading = isUninstalling,
-                destructive = true,
-                progress = progress
-            )
+            // Durante o processo, o robô e os ícones já mostram o progresso.
+            AnimatedVisibility(!isUpgrading && !isUninstalling) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    M4Button(
+                        text = stringResource(R.string.demo_upgrade_start),
+                        onClick = { simulate(DevModeController::startUpgrade, upgradeDone) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    M4Button(
+                        text = stringResource(R.string.demo_uninstall_start),
+                        onClick = { simulate(DevModeController::startUninstall, uninstallDone) },
+                        modifier = Modifier.fillMaxWidth(),
+                        destructive = true
+                    )
+                }
+            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()

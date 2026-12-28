@@ -2,9 +2,8 @@ package com.lvl3234.material4.ui
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.progressSemantics
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,16 +38,15 @@ fun Material4UpgradeProgress(
     Box(
         modifier = modifier
             .then(if (value != null) Modifier.progressSemantics(value) else Modifier.progressSemantics())
-            .fillMaxWidth()
-            .heightIn(min = 64.dp)
-            .progressBody(rememberProgressLook(value, isUninstalling), m4HeadShape(top = 28.dp, bottom = 12.dp))
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .size(96.dp)
+            .progressBody(rememberProgressLook(value, isUninstalling), m4HeadShape(top = 40.dp, bottom = 19.dp))
+            .padding(8.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = if (value != null) "${progressPercent(value)}%" else stringResource(R.string.m4_loading),
             color = MaterialTheme.colorScheme.onSurface,
-            style = MaterialTheme.typography.titleMedium
+            style = if (value != null) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelMedium
         )
     }
 }
