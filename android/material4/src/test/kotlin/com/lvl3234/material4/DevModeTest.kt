@@ -24,6 +24,8 @@ class DevModeTest {
         DevModeController.setEnabled(false)
         DevModeController.setRotaryDockOpen(false)
         DevModeController.setDockPackages(emptyList())
+        DevModeController.startUninstall()
+        DevModeController.finishUpgrade()
     }
 
     @Test
@@ -67,6 +69,43 @@ class DevModeTest {
 
         DevModeController.setDockPackages(listOf("a.pkg", "a.pkg", "b.pkg"))
         assertEquals(listOf("a.pkg", "b.pkg"), DevModeController.dockPackages.value)
+    }
+
+    @Test
+    fun `progresso invalido nao quebra o estado`() {
+        DevModeController.setUpgradeProgress(-0.5f)
+        assertEquals(0f, DevModeController.upgrade.value.progress)
+        DevModeController.setUpgradeProgress(Float.NaN)
+        assertEquals("NaN conta como porcentagem desconhecida", null, DevModeController.upgrade.value.progress)
+        DevModeController.finishUpgrade()
+        assertEquals(UpgradeState(), DevModeController.upgrade.value)
+    }
+
+    @Test
+    fun `upgrade depois de uma desinstalacao interrompida volta a ser upgrade`() {
+        DevModeController.startUninstall()
+        DevModeController.setUpgradeProgress(0.5f)
+        DevModeController.startUpgrade()
+        DevModeController.setUpgradeProgress(0.2f)
+        assertEquals(UpgradeState(isUpgrading = true, progress = 0.2f), DevModeController.upgrade.value)
+        DevModeController.finishUpgrade()
+        DevModeController.finishUpgrade()
+        assertEquals("encerrar duas vezes não muda nada", UpgradeState(progress = 0.2f), DevModeController.upgrade.value)
+    }
+
+    @Test
+    fun `limite do perfil reduzido e exato`() {
+        assertTrue(DevModeController.detectDeviceTier(4096, 31).isLowSpec)
+        assertFalse(DevModeController.detectDeviceTier(4097, 31).isLowSpec)
+        assertEquals(6, DevModeController.detectDeviceTier(0, 24).maxVisibleDockItems)
+    }
+
+    @Test
+    fun `desligar o modo dev mantem o dock aberto`() {
+        DevModeController.setEnabled(true)
+        DevModeController.setRotaryDockOpen(true)
+        DevModeController.setEnabled(false)
+        assertTrue(DevModeController.rotaryDockOpen.value)
     }
 
     @Test

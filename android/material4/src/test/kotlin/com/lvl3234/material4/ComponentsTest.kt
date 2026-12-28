@@ -21,6 +21,7 @@ import androidx.compose.ui.test.assertRangeInfoEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -48,7 +49,7 @@ class ComponentsTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private val apps = List(12) { DockAppItem("app.$it", "App $it") }
+    private var apps by mutableStateOf(List(12) { DockAppItem("app.$it", "App $it") })
     private var visible by mutableStateOf(true)
     private val selected = mutableListOf<String>()
 
@@ -241,6 +242,49 @@ class ComponentsTest {
         compose.onNodeWithContentDescription("Agenda").assertRangeInfoEquals(ProgressBarRangeInfo(0.4f, 0f..1f))
         uninstalling = true
         compose.onNodeWithContentDescription("Agenda").assertRangeInfoEquals(ProgressBarRangeInfo(0.6f, 0f..1f))
+    }
+
+    @Test
+    fun `dock aguenta lista vazia, um app so e lista que encolhe`() {
+        showDock()
+        rotate(180)
+        compose.waitForIdle()
+        apps = apps.take(1)
+        compose.onNode(hasText("App 0")).assertIsDisplayed()
+        rotate(180)
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("App 0").performClick()
+        assertEquals(listOf("App 0"), selected)
+
+        apps = emptyList()
+        compose.onNodeWithText("App 0").assertDoesNotExist()
+        compose.onRoot().performTouchInput { click(Offset(width / 2f, 40f)) }
+        compose.waitForIdle()
+        assertEquals(false, visible)
+    }
+
+    @Test
+    fun `dock com mais apps que lugares mostra so o limite do perfil`() {
+        showDock(lowSpec = true)
+        val shown = apps.count { compose.onAllNodesWithContentDescription(it.label).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(6, shown)
+    }
+
+    @Test
+    fun `progresso NaN aparece como desconhecido ou zero`() {
+        val tier = DevModeController.detectDeviceTier(2048, 35)
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            Material4Theme {
+                Column {
+                    AppIconProgress(Float.NaN, "Agenda") { Box(Modifier) }
+                    AndroidHeadProgress(Float.NaN, tier, isUninstalling = true)
+                }
+            }
+        }
+        compose.mainClock.advanceTimeBy(100)
+        compose.onNodeWithContentDescription("Agenda").assertRangeInfoEquals(ProgressBarRangeInfo.Indeterminate)
+        compose.onNodeWithContentDescription("Desinstalando: restam 100%").assertExists()
     }
 
     @Test

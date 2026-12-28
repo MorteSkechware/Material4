@@ -13,6 +13,21 @@ Abra a pasta `android/` no Android Studio e execute `demo`, ou use a linha de co
 
 Para usar o tile, abra as Configurações rápidas do celular, toque em editar e arraste “M4 Dev” para o painel.
 
+### Assinatura
+
+Sem configuração, o demo sai assinado com a chave de debug, que serve para instalar mas não para publicar. Para usar a sua chave, crie `keystore.properties` nesta pasta:
+
+```properties
+storeFile=/caminho/da/chave.jks
+storePassword=...
+keyAlias=...
+keyPassword=...
+```
+
+Esse arquivo e as chaves ficam fora do Git e do zip. Guarde uma cópia da chave: sem ela, não dá para atualizar um app já publicado.
+
+O APK leva as quatro arquiteturas, porque a parte nativa soma só 37 KB. Para a Play Store, `./gradlew :demo:bundleRelease` gera o AAB, que já entrega a cada celular só a dele.
+
 ## Estrutura
 
 ```text

@@ -51,9 +51,9 @@ fun Material4UpgradeProgress(
     }
 }
 
-/** Quanto da peça fica cheio: na desinstalação, o que ainda falta remover. */
+/** Quanto da peça fica cheio: na desinstalação, o que ainda falta remover. NaN conta como desconhecido. */
 internal fun shownLevel(progress: Float?, isUninstalling: Boolean): Float? =
-    progress?.coerceIn(0f, 1f)?.let { if (isUninstalling) 1f - it else it }
+    progress?.takeUnless(Float::isNaN)?.coerceIn(0f, 1f)?.let { if (isUninstalling) 1f - it else it }
 
 /** Aparência de um progresso em andamento: o nível já animado, o trecho aceso do contorno e a cor. */
 internal class ProgressLook(val level: () -> Float, val lit: Lit, val accent: Color)

@@ -108,9 +108,12 @@ object DevModeController {
         _upgrade.value = UpgradeState(isUninstalling = true, progress = null)
     }
 
-    /** Vale para o que estiver em andamento. Sem uma desinstalação iniciada, conta como upgrade. */
+    /**
+     * Vale para o que estiver em andamento. Sem uma desinstalação iniciada, conta como upgrade.
+     * NaN, comum ao dividir por um tamanho ainda zerado, conta como porcentagem desconhecida.
+     */
     fun setUpgradeProgress(progress: Float) = _upgrade.update {
-        it.copy(isUpgrading = !it.isUninstalling, progress = progress.coerceIn(0f, 1f))
+        it.copy(isUpgrading = !it.isUninstalling, progress = progress.takeUnless(Float::isNaN)?.coerceIn(0f, 1f))
     }
 
     /** Encerra o que estiver em andamento. O upgrade mantém o último progresso; a desinstalação deixa tudo vazio. */

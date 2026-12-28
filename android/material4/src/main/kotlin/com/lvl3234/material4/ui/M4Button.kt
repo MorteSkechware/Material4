@@ -46,7 +46,7 @@ fun M4Button(
         modifier = modifier.semantics { if (loading) stateDescription = loadingState },
         enabled = enabled,
         loading = loading,
-        progress = if (destructive) progress?.let { 1f - it } else progress,
+        progress = shownLevel(progress, isUninstalling = destructive),
         restLevel = if (primary) 1f else 0f,
         pressedLevel = if (primary) 0.72f else 1f,
         shape = m4HeadShape(top = 22.dp, bottom = 8.dp),
