@@ -1,0 +1,127 @@
+/* Painel do modo dev. Usa os tokens do tema, então muda junto com ele. */
+.m4-profile-select { width: auto; margin: 0; }
+
+.m4-dev [hidden] { display: none; }
+
+.m4-dev-toggle {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 10002;
+  min-width: 64px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid var(--m4-color-accentSecondary);
+  border-radius: var(--m4-radius-pill);
+  background: var(--m4-color-surfaceElevated);
+  color: var(--m4-color-textPrimary);
+  font: 700 14px var(--m4-font-family);
+  cursor: pointer;
+}
+
+.m4-dev-panel {
+  position: fixed;
+  right: 16px;
+  bottom: 76px;
+  z-index: 10002;
+  display: flex;
+  flex-direction: column;
+  width: 340px;
+  max-height: calc(100vh - 100px);
+  overflow: hidden;
+  border: 1px solid var(--m4-color-border);
+  border-radius: var(--m4-radius-lg);
+  background: var(--m4-color-surface);
+  color: var(--m4-color-textPrimary);
+  font-size: 14px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+.m4-dev-nav {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+  padding: 8px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--m4-color-border);
+}
+
+.m4-dev-nav button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--m4-radius-pill);
+  background: transparent;
+  color: var(--m4-color-textSecondary);
+  font: 600 14px var(--m4-font-family);
+  cursor: pointer;
+}
+
+.m4-dev-nav button[aria-pressed='true'] {
+  background: var(--m4-color-surfaceElevated);
+  color: var(--m4-color-textPrimary);
+}
+
+.m4-dev button:focus-visible,
+.m4-dev input:focus-visible,
+.m4-dev select:focus-visible {
+  outline: 2px solid var(--m4-color-accentSecondary);
+  outline-offset: 2px;
+}
+
+.m4-dev-body { padding: 16px; overflow-y: auto; }
+.m4-dev-body h3 { margin: 18px 0 6px; font-size: 14px; }
+
+.m4-dev-name { display: block; margin-top: 14px; overflow-wrap: anywhere; }
+
+.m4-dev-details dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  margin: 10px 0 0;
+}
+.m4-dev-details dt { color: var(--m4-color-textSecondary); }
+.m4-dev-details dd { margin: 0; overflow-wrap: anywhere; }
+.m4-dev-details .m4-btn { margin-top: 12px; }
+
+.m4-dev-tokens, .m4-dev-list { margin: 0; padding: 0; list-style: none; }
+.m4-dev-tokens li { overflow-wrap: anywhere; }
+
+.m4-dev-list button {
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--m4-color-textPrimary);
+  font: 13px var(--m4-font-family);
+  text-align: left;
+  cursor: pointer;
+}
+.m4-dev-list button:hover { color: var(--m4-color-accentSecondary); }
+
+.m4-dev-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+}
+.m4-dev-field .m4-input { width: 60%; margin: 0; }
+
+.m4-dev-layer { position: fixed; inset: 0; z-index: 10000; cursor: crosshair; }
+
+.m4-dev-outline {
+  position: fixed;
+  z-index: 10001;
+  border: 2px solid var(--m4-color-accentSecondary);
+  background: rgba(0, 217, 245, 0.15);
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  .m4-dev-panel { left: 8px; right: 8px; width: auto; max-height: 55vh; }
+  /* Ao escolher um elemento, o painel encolhe para não cobrir a página. */
+  .m4-dev-picking .m4-dev-nav,
+  .m4-dev-picking .m4-dev-section > :not(.m4-btn) { display: none; }
+}

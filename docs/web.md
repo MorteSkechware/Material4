@@ -9,7 +9,7 @@ Na raiz do repositório, abra `index.html` no navegador ou use `npm start` para 
 | Comando | O que faz |
 | --- | --- |
 | `npm start` | Serve a pasta com `npx serve` |
-| `npm test` | Roda os testes do motor de tokens e do filtro (Node 22 ou mais novo) |
+| `npm test` | Roda os testes do motor de tokens, do filtro e do [modo dev](modo-dev.md) (Node 22 ou mais novo) |
 | `npm run sync:tokens` | Gera `tokens.js` a partir de `tokens.json` |
 
 ## Estrutura
@@ -24,6 +24,7 @@ src/core/settings.js              Gravação no localStorage
 src/core/boot.js                  Inicialização, cria window.M4App
 src/components/m4-components.css  Componentes
 src/components/m4-components.js   Tabs, modal e snackbar
+src/dev/                          Perfis e painel do modo dev, ver modo-dev.md
 src/dashboard/                    Interface do Dashboard e teste de API
 ```
 
