@@ -1,0 +1,12 @@
+{
+  "quadroP95Ms": { "max": 34, "unidade": "ms", "descricao": "95% dos quadros chegam em até este intervalo" },
+  "quadrosPerdidosPct": { "max": 10, "unidade": "%", "descricao": "Quadros que demoraram mais de 25 ms" },
+  "quadroMaisLongoMs": { "max": 200, "unidade": "ms", "descricao": "Maior travada em todo o uso" },
+  "trabalhoPorQuadroMs": { "max": 16, "unidade": "ms", "descricao": "Trabalho médio da thread principal por quadro" },
+  "pioraDoTrabalhoPct": { "max": 50, "unidade": "%", "descricao": "Aumento do trabalho por quadro do início ao fim do uso" },
+  "ociosoMsPorSegundo": { "max": 10, "unidade": "ms/s", "descricao": "Trabalho com a tela parada, depois do uso" },
+  "memoriaKBPorCiclo": { "max": 5, "unidade": "KB/ciclo", "descricao": "Crescimento da memória JavaScript após coleta de lixo" },
+  "memoriaFinalMB": { "max": 5, "unidade": "MB", "descricao": "Memória JavaScript ao final, após coleta de lixo" },
+  "elementosPorCiclo": { "max": 0.5, "unidade": "nós/ciclo", "descricao": "Crescimento de nós do DOM, inclusive os soltos" },
+  "ouvintesPorCiclo": { "max": 0.1, "unidade": "ouvintes/ciclo", "descricao": "Crescimento de ouvintes de eventos" }
+}

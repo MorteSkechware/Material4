@@ -25,6 +25,7 @@ src/core/boot.js                  Inicialização, cria window.M4App
 src/components/m4-components.css  Componentes
 src/components/m4-components.js   Tabs, modal e snackbar
 src/dev/                          Perfis e painel do modo dev, ver modo-dev.md
+perf/                             Medição de desempenho em uso contínuo, ver perf/README.md
 src/dashboard/                    Interface do Dashboard e teste de API
 ```
 
