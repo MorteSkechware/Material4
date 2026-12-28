@@ -1,6 +1,8 @@
 package com.lvl3234.material4.ui
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -208,6 +210,57 @@ class ComponentsTest {
         assertTrue("com 10% já passa da base", contour.progress(0.1f, Path()).getBounds().top < 95f)
         assertEquals(0f, contour.progress(1f, Path()).getBounds().top, 0.1f)
         assertEquals(0f, contour.trace(-0.5f, 0.5f, Path()).getBounds().top, 0.1f)
+    }
+
+    @Test
+    fun `desinstalacao esvazia de 100 a 0`() {
+        val tier = DevModeController.detectDeviceTier(8192, 35)
+        var progress by mutableStateOf(0f)
+        compose.setContent {
+            Material4Theme {
+                Column {
+                    AndroidHeadProgress(progress, tier, isUninstalling = true)
+                    Material4UpgradeProgress(false, progress, Modifier.testTag("bar"), isUninstalling = true)
+                }
+            }
+        }
+        compose.onNodeWithContentDescription("Desinstalando: restam 100%").assertIsDisplayed()
+        progress = 0.75f
+        compose.onNodeWithContentDescription("Desinstalando: restam 25%").assertIsDisplayed()
+        compose.onNodeWithTag("bar").assertRangeInfoEquals(ProgressBarRangeInfo(0.25f, 0f..1f))
+        progress = 1f
+        compose.onNodeWithContentDescription("Desinstalando: restam 0%").assertIsDisplayed()
+    }
+
+    @Test
+    fun `icone do app informa o progresso do download`() {
+        var uninstalling by mutableStateOf(false)
+        compose.setContent {
+            Material4Theme { AppIconProgress(0.4f, "Agenda", isUninstalling = uninstalling) { Box(Modifier.testTag("icon")) } }
+        }
+        compose.onNodeWithContentDescription("Agenda").assertRangeInfoEquals(ProgressBarRangeInfo(0.4f, 0f..1f))
+        uninstalling = true
+        compose.onNodeWithContentDescription("Agenda").assertRangeInfoEquals(ProgressBarRangeInfo(0.6f, 0f..1f))
+    }
+
+    @Test
+    fun `mensagem curta aparece e some`() {
+        var message by mutableStateOf<String?>(null)
+        compose.setContent { Material4Theme { NotificationCapsule(message) } }
+        compose.onNodeWithText("Pronto").assertDoesNotExist()
+        message = "Pronto"
+        compose.onNodeWithText("Pronto").assertIsDisplayed()
+        message = null
+        compose.onNodeWithText("Pronto").assertDoesNotExist()
+    }
+
+    @Test
+    fun `painel mostra as cores do tema`() {
+        DevModeController.setEnabled(true)
+        DevModeController.setTokenOverlay(true)
+        compose.setContent { Material4Theme { TokenOverlay() } }
+        compose.onNodeWithText("#2EE6A6").assertIsDisplayed()
+        compose.onNodeWithText("SurfaceContainer").assertIsDisplayed()
     }
 
     @Test

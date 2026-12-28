@@ -9,7 +9,6 @@ import androidx.compose.foundation.progressSemantics
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,7 +21,8 @@ import com.lvl3234.material4.R
 
 /**
  * Progresso do upgrade em uma peça que enche por dentro enquanto o contorno acende.
- * Não ocupa espaço quando [isUpgrading] é false.
+ * Com [isUninstalling], fica vermelha e faz o inverso: começa cheia e esvazia até 0%.
+ * Não ocupa espaço quando nenhum dos dois está ativo.
  *
  * @param progress de 0 a 1, ou null enquanto a porcentagem ainda não é conhecida.
  */
@@ -30,17 +30,18 @@ import com.lvl3234.material4.R
 fun Material4UpgradeProgress(
     isUpgrading: Boolean,
     progress: Float?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isUninstalling: Boolean = false
 ) {
-    if (!isUpgrading) return
+    if (!isUpgrading && !isUninstalling) return
 
-    val value = progress?.coerceIn(0f, 1f)
+    val value = shownLevel(progress, isUninstalling)
     Box(
         modifier = modifier
             .then(if (value != null) Modifier.progressSemantics(value) else Modifier.progressSemantics())
             .fillMaxWidth()
             .heightIn(min = 64.dp)
-            .progressBody(value, m4HeadShape(top = 28.dp, bottom = 12.dp), MaterialTheme.colorScheme.surfaceContainerHigh)
+            .progressBody(rememberProgressLook(value, isUninstalling), m4HeadShape(top = 28.dp, bottom = 12.dp))
             .padding(horizontal = 20.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -52,27 +53,47 @@ fun Material4UpgradeProgress(
     }
 }
 
+/** Quanto da peça fica cheio: na desinstalação, o que ainda falta remover. */
+internal fun shownLevel(progress: Float?, isUninstalling: Boolean): Float? =
+    progress?.coerceIn(0f, 1f)?.let { if (isUninstalling) 1f - it else it }
+
+/** Aparência de um progresso em andamento: o nível já animado, o trecho aceso do contorno e a cor. */
+internal class ProgressLook(val level: () -> Float, val lit: Lit, val accent: Color)
+
+/** [level] vem de [shownLevel]; null deixa um trecho girando no contorno. Com [isUninstalling], usa a cor de erro. */
+@Composable
+internal fun rememberProgressLook(level: Float?, isUninstalling: Boolean): ProgressLook {
+    val accent = with(MaterialTheme.colorScheme) { if (isUninstalling) error else primary }
+    // Sem porcentagem, já parte do lado certo: a desinstalação começa cheia.
+    val shown = animateFloatAsState(level ?: if (isUninstalling) 1f else 0f, Material4Tokens.motion(), label = "m4_progress")
+    val busy = if (level == null) rememberBusy() else null
+    return remember(busy, accent) {
+        ProgressLook(
+            level = { busy?.level?.value ?: shown.value },
+            lit = busy?.lit ?: Lit { progress(shown.value, it) },
+            accent = accent
+        )
+    }
+}
+
 /**
- * Fundo que mostra [progress] por dentro e no contorno; null deixa um trecho girando no contorno.
+ * Fundo que mostra [look] por dentro e no contorno.
  * O líquido é translúcido para que textos claros continuem legíveis por cima.
  */
 @Composable
-internal fun Modifier.progressBody(progress: Float?, shape: Shape, body: Color): Modifier {
+internal fun Modifier.progressBody(look: ProgressLook, shape: Shape): Modifier {
     val colors = MaterialTheme.colorScheme
     val glow = LocalM4Glow.current
-    val level by animateFloatAsState(progress ?: 0f, Material4Tokens.motion(), label = "m4_progress")
-    val busy = if (progress == null) rememberBusy() else null
-    val lit = remember(busy) { busy?.lit ?: Lit { progress(level, it) } }
     return neonBody(
         shape = shape,
-        body = body,
-        accent = colors.primary,
-        rim = lerp(colors.primary, Color.White, 0.4f),
+        body = colors.surfaceContainerHigh,
+        accent = look.accent,
+        rim = lerp(look.accent, Color.White, 0.4f),
         rimWidth = 2.dp,
         track = colors.outline,
         fillAlpha = ProgressAlpha,
-        lit = lit,
+        lit = look.lit,
         halo = { if (glow) 1f else 0f },
-        level = { busy?.level?.value ?: level }
+        level = look.level
     )
 }

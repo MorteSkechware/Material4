@@ -42,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lvl3234.material4.state.DevModeController
 import com.lvl3234.material4.state.DeviceTierConfig
 import com.lvl3234.material4.ui.AndroidHeadProgress
+import com.lvl3234.material4.ui.AppIconProgress
 import com.lvl3234.material4.ui.DevInspectorSheet
 import com.lvl3234.material4.ui.DockAppItem
 import com.lvl3234.material4.ui.M4Button
@@ -54,7 +55,10 @@ import com.lvl3234.material4.ui.M4NotificationItem
 import com.lvl3234.material4.ui.M4Switch
 import com.lvl3234.material4.ui.NotificationCapsule
 import com.lvl3234.material4.ui.RotaryAppDockSheet
+import com.lvl3234.material4.ui.TokenOverlay
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -65,6 +69,8 @@ fun DemoScreen() {
     val tier by DevModeController.tierConfig.collectAsStateWithLifecycle()
     val devMode by DevModeController.isEnabled.collectAsStateWithLifecycle()
     val dockOpen by DevModeController.rotaryDockOpen.collectAsStateWithLifecycle()
+    val dockPackages by DevModeController.dockPackages.collectAsStateWithLifecycle()
+    val capsuleMessage by DevModeController.capsuleMessage.collectAsStateWithLifecycle()
     var fromBottom by rememberSaveable { mutableStateOf(true) }
     var dismissed by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var menuOpen by rememberSaveable { mutableStateOf(false) }
@@ -121,9 +127,18 @@ fun DemoScreen() {
                     )
                 }
             }
-            UpgradeSample(tier)
+            UpgradeSample(tier, apps.take(4))
             M4Button(stringResource(R.string.demo_open_dock), { openDock(true) }, Modifier.fillMaxWidth())
             M4GhostButton(stringResource(R.string.demo_open_menu), { menuOpen = true }, Modifier.fillMaxWidth())
+        }
+
+        Column(
+            modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            NotificationCapsule(capsuleMessage)
+            Spacer(Modifier.weight(1f))
+            TokenOverlay()
         }
 
         M4GhostDrawer(visible = menuOpen, onDismissRequest = { menuOpen = false }) {
@@ -171,7 +186,7 @@ fun DemoScreen() {
 
         RotaryAppDockSheet(
             visible = dockOpen,
-            apps = apps,
+            apps = remember(apps, dockPackages) { apps.pick(dockPackages) },
             enteringFromBottom = fromBottom,
             tierConfig = tier,
             onSelectApp = { app ->
@@ -185,24 +200,36 @@ fun DemoScreen() {
     }
 }
 
-/** Upgrade simulado: o robô, a cápsula e o botão mostram o mesmo valor. */
+/** Upgrade e desinstalação simulados: o robô, os ícones, a cápsula e o botão mostram o mesmo valor. */
 @Composable
-private fun UpgradeSample(tier: DeviceTierConfig) {
+private fun UpgradeSample(tier: DeviceTierConfig, apps: List<DockAppItem>) {
     val scope = rememberCoroutineScope()
-    var isUpgrading by remember { mutableStateOf(false) }
-    var progress by remember { mutableStateOf<Float?>(0f) }
+    val upgrade by DevModeController.upgrade.collectAsStateWithLifecycle()
+    val (isUpgrading, progress, isUninstalling) = upgrade
+    val upgradeDone = stringResource(R.string.demo_upgrade_done)
+    val uninstallDone = stringResource(R.string.demo_uninstall_done)
     var error by rememberSaveable { mutableStateOf(false) }
+    var running by remember { mutableStateOf<Job?>(null) }
 
-    fun startUpgrade() {
-        scope.launch {
-            isUpgrading = true
-            progress = null
-            delay(1500)
-            for (step in 0..100) {
-                progress = step / 100f
-                delay(50)
+    fun simulate(start: () -> Unit, doneMessage: String) {
+        val previous = running
+        running = scope.launch {
+            previous?.cancelAndJoin()
+            try {
+                start()
+                delay(1500)
+                for (step in 0..100) {
+                    DevModeController.setUpgradeProgress(step / 100f)
+                    delay(50)
+                }
+                DevModeController.finishUpgrade()
+                DevModeController.showCapsule(doneMessage)
+                delay(3000)
+            } finally {
+                // Também ao girar a tela, que cancela a simulação: o estado é do app inteiro.
+                DevModeController.finishUpgrade()
+                DevModeController.showCapsule(null)
             }
-            isUpgrading = false
         }
     }
 
@@ -212,24 +239,42 @@ private fun UpgradeSample(tier: DeviceTierConfig) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            AndroidHeadProgress(progress ?: 0f, tier, isError = error, size = 200.dp)
-            AnimatedVisibility(isUpgrading) {
+            AndroidHeadProgress(progress ?: 0f, tier, isError = error, size = 200.dp, isUninstalling = isUninstalling)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                apps.forEach { app ->
+                    AppIconProgress(progress, app.label, size = 60.dp, isUninstalling = isUninstalling) { AppIcon(app) }
+                }
+            }
+            AnimatedVisibility(isUpgrading || isUninstalling) {
                 NotificationCapsule(
                     item = M4NotificationItem(
-                        "upgrade", stringResource(R.string.demo_upgrade_title), stringResource(R.string.demo_upgrade_body)
+                        "upgrade",
+                        stringResource(if (isUninstalling) R.string.demo_uninstall_title else R.string.demo_upgrade_title),
+                        stringResource(if (isUninstalling) R.string.demo_uninstall_body else R.string.demo_upgrade_body)
                     ),
                     tierConfig = tier,
                     onOpen = {},
                     onDismiss = null,
-                    isUpgrading = true,
-                    upgradeProgress = progress
+                    isUpgrading = isUpgrading,
+                    upgradeProgress = progress,
+                    isUninstalling = isUninstalling
                 )
             }
             M4Button(
                 text = stringResource(R.string.demo_upgrade_start),
-                onClick = ::startUpgrade,
+                onClick = { simulate(DevModeController::startUpgrade, upgradeDone) },
                 modifier = Modifier.fillMaxWidth(),
+                enabled = !isUninstalling,
                 loading = isUpgrading,
+                progress = progress
+            )
+            M4Button(
+                text = stringResource(R.string.demo_uninstall_start),
+                onClick = { simulate(DevModeController::startUninstall, uninstallDone) },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !isUpgrading,
+                loading = isUninstalling,
+                destructive = true,
                 progress = progress
             )
             Row(

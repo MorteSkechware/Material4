@@ -5,6 +5,7 @@
     <string name="m4_tile_off">Desligado</string>
     <string name="m4_inspector_title">Inspetor do Material 4</string>
     <string name="m4_inspector_dev_mode">Modo dev</string>
+    <string name="m4_inspector_tokens">Mostrar cores na tela</string>
     <string name="m4_inspector_theme">Tema</string>
     <string name="m4_inspector_tier">Perfil do aparelho</string>
     <string name="m4_inspector_tier_low">Reduzido</string>
@@ -21,6 +22,7 @@
     <string name="m4_notification_dismiss">Dispensar: %1$s</string>
     <string name="m4_progress">Progresso: %1$d%%</string>
     <string name="m4_progress_error">Erro em %1$d%%</string>
+    <string name="m4_progress_uninstall">Desinstalando: restam %1$d%%</string>
     <string name="m4_loading">Carregando</string>
     <string name="m4_dialog_confirm">Confirmar</string>
     <string name="m4_dialog_cancel">Cancelar</string>

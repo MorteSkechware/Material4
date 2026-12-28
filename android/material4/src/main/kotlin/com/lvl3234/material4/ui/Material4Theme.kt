@@ -26,6 +26,17 @@ object Material4Tokens {
     val Error = Color(0xFFFF3B30)
     val Outline = Color(0xFF2E3A52)
 
+    /** Cores com o nome usado no código, para o painel de tokens. */
+    val Colors = listOf(
+        "Surface" to Surface,
+        "SurfaceContainer" to SurfaceContainer,
+        "SurfaceElevated" to SurfaceElevated,
+        "Outline" to Outline,
+        "Primary" to Primary,
+        "Secondary" to Secondary,
+        "Error" to Error
+    )
+
     val SheetShape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
     const val RotaryDamping = 0.82f
 

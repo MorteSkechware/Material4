@@ -46,8 +46,8 @@ private val IdleOutline = Color(0xFF3E4652)
 
 /**
  * Progresso de 0 a 1 em uma cabeça de robô Android que enche de baixo para cima.
- * O contorno acende junto,
- * subindo pelos dois lados. Verde indica progresso e vermelho, com [isError], indica alerta ou erro.
+ * O contorno acende junto, subindo pelos dois lados. Verde indica progresso e vermelho, com [isError],
+ * indica alerta ou erro. Com [isUninstalling], fica vermelho e faz o inverso: começa cheio e esvazia até 0%.
  *
  * No perfil reduzido o desenho não tem brilho nem raios. O tamanho [size] é a largura,
  * já com a folga para o brilho.
@@ -58,16 +58,24 @@ fun AndroidHeadProgress(
     tierConfig: DeviceTierConfig,
     modifier: Modifier = Modifier,
     isError: Boolean = false,
-    size: Dp = 140.dp
+    size: Dp = 140.dp,
+    isUninstalling: Boolean = false
 ) {
-    val target = if (progress.isNaN()) 0f else progress.coerceIn(0f, 1f)
+    val target = shownLevel(if (progress.isNaN()) 0f else progress, isUninstalling) ?: 0f
     val percent = progressPercent(target)
     val level by animateFloatAsState(target, Material4Tokens.motion(), label = "m4_android_head")
-    val accent = if (isError) Material4Tokens.Error else Material4Tokens.Primary
-    val complete = target >= 1f
+    val red = isError || isUninstalling
+    val accent = if (red) Material4Tokens.Error else Material4Tokens.Primary
+    val complete = target >= 1f && !isUninstalling
     val glow = tierConfig.enableBlur
-    val description =
-        stringResource(if (isError) R.string.m4_progress_error else R.string.m4_progress, percent)
+    val description = stringResource(
+        when {
+            isError -> R.string.m4_progress_error
+            isUninstalling -> R.string.m4_progress_uninstall
+            else -> R.string.m4_progress
+        },
+        percent
+    )
 
     Column(
         modifier = modifier.clearAndSetSemantics {
@@ -89,7 +97,7 @@ fun AndroidHeadProgress(
         )
         Text(
             text = "$percent%",
-            color = if (complete || isError) accent else MaterialTheme.colorScheme.onSurface,
+            color = if (complete || red) accent else MaterialTheme.colorScheme.onSurface,
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold
         )

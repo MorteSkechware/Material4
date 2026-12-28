@@ -21,7 +21,7 @@ tokens/material4-tokens.json   Tema material4-dark-neon
 material4/                     Biblioteca
   state/DevModeController.kt     Estado do modo dev e perfil do aparelho
   systemui/DevModeTileService.kt Tile das Configurações rápidas
-  ui/                            Tema, dock, inspetor, cápsula, progresso, botões, diálogos e gaveta
+  ui/                            Tema, dock, inspetor, painel de cores, cápsula, progresso, botões, diálogos e gaveta
 demo/                          App de demonstração
 scripts/pack-zip.ps1           Gera o zip do pacote (Windows)
 ```
@@ -70,6 +70,29 @@ M4ConfirmDialog(
 M4GhostDrawer(visible = menuOpen, onDismissRequest = { menuOpen = false }) { /* itens */ }
 ```
 
+O progresso do upgrade, a mensagem curta e os apps do dock ficam em um só lugar, para qualquer tela ler o mesmo valor:
+
+```kotlin
+DevModeController.startUpgrade()                   // ainda sem porcentagem
+DevModeController.setUpgradeProgress(0.4f)         // limitado entre 0 e 1
+DevModeController.finishUpgrade()
+DevModeController.startUninstall()                 // vermelho: começa cheio e esvazia
+DevModeController.showCapsule("Upgrade concluído") // null esconde
+DevModeController.setDockPackages(listOf("com.exemplo.app")) // sem repetidos; vazio usa todos
+
+val message by DevModeController.capsuleMessage.collectAsState()
+NotificationCapsule(message)
+TokenOverlay()                                     // cores do tema na tela, ligado pelo inspetor
+```
+
+Para downloads, o próprio ícone do app mostra o progresso. Ele começa cinza e ganha cor de baixo para cima, com o contorno acendendo junto:
+
+```kotlin
+AppIconProgress(progress = 0.4f, label = "Meu app") {
+    Image(appIcon, contentDescription = null)
+}
+```
+
 ### Identidade visual
 
 Os componentes usam três elementos próprios, tirados do robô de progresso:
@@ -78,7 +101,7 @@ Os componentes usam três elementos próprios, tirados do robô de progresso:
 - **Nível:** a cor enche de baixo para cima ao tocar, ligar ou carregar, no lugar da ondulação do Material 3.
 - **Neon:** contorno claro com halo. O halo é desligado no perfil reduzido.
 
-O progresso nunca é uma barra reta: a peça enche por dentro, com a superfície em onda, enquanto o contorno acende da base ao topo.
+O progresso nunca é uma barra reta: a peça enche por dentro, com a superfície em onda, enquanto o contorno acende da base ao topo. Na desinstalação é o inverso: a peça fica vermelha, começa cheia e esvazia de 100% a 0%.
 
 O tema, os textos, o painel do inspetor e as superfícies do dock, da cápsula e da gaveta ainda usam a base do Material 3.
 

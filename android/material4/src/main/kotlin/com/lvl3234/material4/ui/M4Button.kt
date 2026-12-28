@@ -22,6 +22,7 @@ enum class M4ButtonStyle { Primary, Secondary, Text }
  *
  * @param destructive usa a cor de erro, para ações que não podem ser desfeitas.
  * @param progress de 0 a 1 durante [loading], ou null se a porcentagem não for conhecida.
+ *   Com [destructive], o botão começa cheio e esvazia.
  */
 @Composable
 fun M4Button(
@@ -45,7 +46,7 @@ fun M4Button(
         modifier = modifier.semantics { if (loading) stateDescription = loadingState },
         enabled = enabled,
         loading = loading,
-        progress = progress,
+        progress = if (destructive) progress?.let { 1f - it } else progress,
         restLevel = if (primary) 1f else 0f,
         pressedLevel = if (primary) 0.72f else 1f,
         shape = m4HeadShape(top = 22.dp, bottom = 8.dp),

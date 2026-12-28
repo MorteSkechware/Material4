@@ -30,6 +30,7 @@ import com.lvl3234.material4.state.DeviceTierConfig
 fun DevInspectorSheet(tierConfig: DeviceTierConfig) {
     val enabled by DevModeController.isEnabled.collectAsState()
     val open by DevModeController.inspectorSheetOpen.collectAsState()
+    val tokenOverlay by DevModeController.tokenOverlay.collectAsState()
     if (!enabled || !open) return
 
     ModalBottomSheet(
@@ -37,7 +38,9 @@ fun DevInspectorSheet(tierConfig: DeviceTierConfig) {
         shape = Material4Tokens.SheetShape,
         containerColor = Material4Tokens.SurfaceContainer
     ) {
-        DevInspectorContent(enabled, tierConfig, DevModeController::setEnabled)
+        DevInspectorContent(
+            enabled, tierConfig, DevModeController::setEnabled, tokenOverlay, DevModeController::setTokenOverlay
+        )
     }
 }
 
@@ -45,21 +48,14 @@ fun DevInspectorSheet(tierConfig: DeviceTierConfig) {
 internal fun DevInspectorContent(
     enabled: Boolean,
     tierConfig: DeviceTierConfig,
-    onEnabledChange: (Boolean) -> Unit
+    onEnabledChange: (Boolean) -> Unit,
+    tokenOverlay: Boolean = false,
+    onTokenOverlayChange: (Boolean) -> Unit = {}
 ) {
     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 24.dp)) {
         Text(stringResource(R.string.m4_inspector_title), style = MaterialTheme.typography.titleLarge)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .toggleable(enabled, role = Role.Switch, onValueChange = onEnabledChange),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(stringResource(R.string.m4_inspector_dev_mode))
-            M4Switch(checked = enabled, onCheckedChange = null)
-        }
+        SwitchRow(stringResource(R.string.m4_inspector_dev_mode), enabled, onEnabledChange)
+        SwitchRow(stringResource(R.string.m4_inspector_tokens), tokenOverlay, onTokenOverlayChange)
         HorizontalDivider()
 
         val onOff = @Composable { on: Boolean -> stringResource(if (on) R.string.m4_on else R.string.m4_off) }
@@ -69,6 +65,21 @@ internal fun DevInspectorContent(
         InfoRow(stringResource(R.string.m4_inspector_blur), onOff(tierConfig.enableBlur))
         InfoRow(stringResource(R.string.m4_inspector_shadows), onOff(tierConfig.enableDynamicShadows))
         InfoRow(stringResource(R.string.m4_inspector_dock_items), tierConfig.maxVisibleDockItems.toString())
+    }
+}
+
+@Composable
+private fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .toggleable(checked, role = Role.Switch, onValueChange = onCheckedChange),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(label)
+        M4Switch(checked = checked, onCheckedChange = null)
     }
 }
 

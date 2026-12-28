@@ -19,6 +19,10 @@ fun loadInstalledApps(context: Context): List<DockAppItem> {
         .sortedBy { it.label.lowercase() }
 }
 
+/** Só os apps de [packages], nessa ordem. Vazio devolve todos; pacotes não instalados são ignorados. */
+fun List<DockAppItem>.pick(packages: List<String>): List<DockAppItem> =
+    if (packages.isEmpty()) this else packages.mapNotNull { name -> find { it.packageName == name } }
+
 /** Ícone no tamanho em que será desenhado, ou null se o app foi removido. */
 fun loadAppIcon(context: Context, packageName: String, sizePx: Int): ImageBitmap? = runCatching {
     val drawable = context.packageManager.getApplicationIcon(packageName)

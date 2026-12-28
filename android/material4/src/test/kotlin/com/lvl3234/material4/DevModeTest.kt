@@ -3,6 +3,7 @@ package com.lvl3234.material4
 import android.content.Context
 import android.service.quicksettings.Tile
 import com.lvl3234.material4.state.DevModeController
+import com.lvl3234.material4.state.UpgradeState
 import com.lvl3234.material4.systemui.DevModeTileService
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -22,6 +23,7 @@ class DevModeTest {
     fun reset() {
         DevModeController.setEnabled(false)
         DevModeController.setRotaryDockOpen(false)
+        DevModeController.setDockPackages(emptyList())
     }
 
     @Test
@@ -35,6 +37,36 @@ class DevModeTest {
 
         DevModeController.setEnabled(false)
         assertFalse(DevModeController.inspectorSheetOpen.value)
+    }
+
+    @Test
+    fun `painel de cores depende do modo dev`() {
+        DevModeController.setTokenOverlay(true)
+        assertFalse(DevModeController.tokenOverlay.value)
+        DevModeController.setEnabled(true)
+        DevModeController.setTokenOverlay(true)
+        assertTrue(DevModeController.tokenOverlay.value)
+        DevModeController.setEnabled(false)
+        assertFalse(DevModeController.tokenOverlay.value)
+    }
+
+    @Test
+    fun `progresso fica entre 0 e 1 e o dock nao repete apps`() {
+        DevModeController.startUpgrade()
+        assertEquals(UpgradeState(isUpgrading = true, progress = null), DevModeController.upgrade.value)
+        DevModeController.setUpgradeProgress(1.7f)
+        assertEquals(UpgradeState(isUpgrading = true, progress = 1f), DevModeController.upgrade.value)
+        DevModeController.finishUpgrade()
+        assertEquals(UpgradeState(isUpgrading = false, progress = 1f), DevModeController.upgrade.value)
+
+        DevModeController.startUninstall()
+        DevModeController.setUpgradeProgress(0.3f)
+        assertEquals(UpgradeState(isUninstalling = true, progress = 0.3f), DevModeController.upgrade.value)
+        DevModeController.finishUpgrade()
+        assertEquals(UpgradeState(), DevModeController.upgrade.value)
+
+        DevModeController.setDockPackages(listOf("a.pkg", "a.pkg", "b.pkg"))
+        assertEquals(listOf("a.pkg", "b.pkg"), DevModeController.dockPackages.value)
     }
 
     @Test

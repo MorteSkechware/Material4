@@ -1,6 +1,6 @@
 {
   "name": "Material 4 Dev Upgrade",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "base": "custom-ui-system",
   "targets": {
     "android_min_sdk": 24,
@@ -22,6 +22,10 @@
     "message_dialog": true,
     "ghost_button": true,
     "drawer": true,
-    "ghost_drawer": true
+    "ghost_drawer": true,
+    "token_overlay": true,
+    "shared_upgrade_state": true,
+    "uninstall_progress": true,
+    "app_icon_progress": true
   }
 }
