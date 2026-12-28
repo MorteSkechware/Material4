@@ -1,6 +1,6 @@
 {
   "name": "Material 4 Dev Upgrade",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "base": "custom-ui-system",
   "targets": {
     "android_min_sdk": 24,

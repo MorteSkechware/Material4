@@ -117,7 +117,7 @@ Os componentes usam três elementos próprios, tirados do robô de progresso:
 - **Nível:** a cor enche de baixo para cima ao tocar, ligar ou carregar, no lugar da ondulação do Material 3.
 - **Neon:** contorno claro com halo. O halo é desligado no perfil reduzido.
 
-O progresso nunca é uma barra reta: a peça enche por dentro, com a superfície em onda, enquanto o contorno acende da base ao topo. Na desinstalação é o inverso: a peça fica vermelha, começa cheia e esvazia de 100% a 0%. O texto que acompanha (`ProgressCaption`) fica solto abaixo da peça, sem caixa nem porcentagem.
+O progresso nunca é uma barra reta: a peça enche por dentro, com a superfície em onda, enquanto o contorno acende da base ao topo. Na desinstalação é o inverso: a peça fica vermelha, começa cheia e esvazia de 100% a 0%. A notificação (`NotificationCapsule`) é translúcida, sem contorno, com um ícone pequeno que pode ser trocado em `icon`. O texto que acompanha (`ProgressCaption`) fica solto abaixo da peça, sem caixa nem porcentagem.
 
 O tema, os textos, o painel do inspetor e as superfícies do dock, da cápsula e da gaveta ainda usam a base do Material 3.
 

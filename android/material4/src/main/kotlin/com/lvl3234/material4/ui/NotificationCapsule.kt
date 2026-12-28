@@ -1,15 +1,20 @@
 package com.lvl3234.material4.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -21,6 +26,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -40,8 +47,10 @@ data class M4NotificationItem(
 )
 
 /**
- * Notificação em cápsula: tocar abre, o "×" dispensa. Alertas de dev têm contorno na cor primária.
+ * Notificação em cápsula: tocar abre, o "×" dispensa. É translúcida e não tem contorno.
  * Sem [onDismiss], o "×" não aparece.
+ *
+ * @param icon desenho pequeno à esquerda. O padrão é o robô, ou o símbolo de código em alertas de dev.
  */
 @Composable
 fun NotificationCapsule(
@@ -49,33 +58,33 @@ fun NotificationCapsule(
     tierConfig: DeviceTierConfig,
     onOpen: (M4NotificationItem) -> Unit,
     onDismiss: ((String) -> Unit)?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    icon: @Composable () -> Unit = { CapsuleIcon(if (item.isDevAlert) R.drawable.m4_ic_dev_tile else R.drawable.m4_ic_head) }
 ) {
     Surface(
         onClick = { onOpen(item) },
-        shape = m4HeadShape(top = 28.dp, bottom = 12.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(1.dp, with(MaterialTheme.colorScheme) { if (item.isDevAlert) primary else outline }),
-        shadowElevation = if (tierConfig.enableDynamicShadows) 4.dp else 0.dp,
+        shape = m4HeadShape(top = 24.dp, bottom = 10.dp),
+        color = capsuleColor(),
+        contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = modifier.fillMaxWidth()
     ) {
         Row(
-            modifier = Modifier.padding(start = 20.dp, end = if (onDismiss != null) 4.dp else 20.dp, top = 8.dp, bottom = 8.dp),
+            modifier = Modifier.padding(start = 14.dp, end = if (onDismiss != null) 4.dp else 16.dp, top = 8.dp, bottom = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            Box(Modifier.size(IconSize), propagateMinConstraints = true) { icon() }
             Column(modifier = Modifier.weight(1f)) {
                 if (item.isDevAlert) {
                     Text(
                         text = stringResource(R.string.m4_notification_dev),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
+                        style = MaterialTheme.typography.labelSmall
                     )
                 }
                 Text(text = item.title, style = MaterialTheme.typography.titleSmall)
                 Text(
                     text = item.body,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
                     maxLines = if (tierConfig.isLowSpec) 1 else 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -93,9 +102,13 @@ fun NotificationCapsule(
     }
 }
 
-/** Aviso curto, sem ações. Entra e sai com animação: null ou vazio esconde. */
+/** Aviso curto, sem ações, no mesmo estilo. Entra e sai com animação: null ou vazio esconde. */
 @Composable
-fun NotificationCapsule(message: String?, modifier: Modifier = Modifier) {
+fun NotificationCapsule(
+    message: String?,
+    modifier: Modifier = Modifier,
+    icon: @Composable () -> Unit = { CapsuleIcon(R.drawable.m4_ic_head) }
+) {
     // Guarda o último texto para ele não sumir antes da animação de saída.
     var lastMessage by remember { mutableStateOf("") }
     if (!message.isNullOrBlank()) lastMessage = message
@@ -109,14 +122,35 @@ fun NotificationCapsule(message: String?, modifier: Modifier = Modifier) {
         Surface(
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             shape = m4HeadShape(top = 20.dp, bottom = 9.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
+            color = capsuleColor(),
+            contentColor = MaterialTheme.colorScheme.onSurface
         ) {
-            Text(
-                text = lastMessage,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
-                style = MaterialTheme.typography.labelLarge
-            )
+            Row(
+                modifier = Modifier.padding(start = 10.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(Modifier.size(IconSize), propagateMinConstraints = true) { icon() }
+                Text(lastMessage, style = MaterialTheme.typography.labelLarge)
+            }
         }
     }
+}
+
+private val IconSize = 28.dp
+
+/** Translúcida o bastante para ver a tela atrás, sem perder a leitura do texto por cima. */
+@Composable
+private fun capsuleColor(): Color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.84f)
+
+@Composable
+private fun CapsuleIcon(@DrawableRes drawable: Int) {
+    Icon(
+        painter = painterResource(drawable),
+        contentDescription = null,
+        modifier = Modifier
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f), m4HeadShape(top = 12.dp, bottom = 6.dp))
+            .padding(5.dp),
+        tint = MaterialTheme.colorScheme.primary
+    )
 }
