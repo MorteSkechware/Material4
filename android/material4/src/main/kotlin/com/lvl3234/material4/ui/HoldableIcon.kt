@@ -1,0 +1,178 @@
+package com.lvl3234.material4.ui
+
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.rememberTransition
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
+import androidx.compose.ui.window.PopupProperties
+import com.lvl3234.material4.R
+
+/** Opção mostrada ao segurar um ícone. */
+data class M4IconAction(val label: String, val onClick: () -> Unit)
+
+private val PreviewSize = 64.dp
+/** Folga em volta do cartão, para a sombra e a mola não serem cortadas pela janela. */
+private val CardMargin = 12.dp
+
+/**
+ * Ícone que afunda de leve ao toque. Ao segurar, ele aparece maior em um cartão logo acima, com o nome
+ * e as [actions]. Sem espaço acima, o cartão aparece abaixo. Tocar fora ou voltar fecha.
+ *
+ * @param preview desenho mostrado no cartão. Deve ocupar todo o espaço que recebe.
+ * @param content o ícone na tela.
+ */
+@Composable
+fun HoldableIcon(
+    label: String,
+    onClick: () -> Unit,
+    preview: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    actions: List<M4IconAction> = emptyList(),
+    content: @Composable () -> Unit
+) {
+    val interactions = remember { MutableInteractionSource() }
+    val pressed by interactions.collectIsPressedAsState()
+    val open = remember { MutableTransitionState(false) }
+    val scale = animateFloatAsState(
+        if (pressed && !open.targetState) 0.9f else 1f, Material4Tokens.motion(), label = "m4_icon_press"
+    )
+
+    Box(
+        modifier = modifier
+            .graphicsLayer { scaleX = scale.value; scaleY = scale.value }
+            .combinedClickable(
+                interactionSource = interactions,
+                indication = null,
+                role = Role.Button,
+                onLongClickLabel = stringResource(R.string.m4_icon_options),
+                onLongClick = { open.targetState = true },
+                onClick = onClick
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        content()
+        if (open.currentState || open.targetState) {
+            PreviewPopup(label, open, actions, preview)
+        }
+    }
+}
+
+@Composable
+private fun PreviewPopup(
+    label: String,
+    open: MutableTransitionState<Boolean>,
+    actions: List<M4IconAction>,
+    preview: @Composable () -> Unit
+) {
+    var origin by remember { mutableStateOf(TransformOrigin(0.5f, 1f)) }
+    val margin = with(LocalDensity.current) { CardMargin.roundToPx() }
+    val position = remember(margin) { AboveAnchor(margin) { origin = it } }
+    val shown = rememberTransition(open, label = "m4_icon_preview")
+        .animateFloat({ Material4Tokens.motion() }, label = "m4_icon_preview_shown") { if (it) 1f else 0f }
+
+    Popup(
+        popupPositionProvider = position,
+        onDismissRequest = { open.targetState = false },
+        properties = PopupProperties(focusable = true)
+    ) {
+        Surface(
+            modifier = Modifier
+                .graphicsLayer {
+                    // Cresce a partir do ícone pressionado.
+                    transformOrigin = origin
+                    scaleX = 0.5f + 0.5f * shown.value
+                    scaleY = scaleX
+                    alpha = shown.value.coerceIn(0f, 1f)
+                }
+                .padding(CardMargin)
+                .semantics { paneTitle = label },
+            shape = m4HeadShape(top = 32.dp, bottom = 14.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shadowElevation = if (LocalM4Glow.current) 8.dp else 0.dp
+        ) {
+            Column(
+                modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 20.dp, bottom = if (actions.isEmpty()) 16.dp else 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Box(Modifier.size(PreviewSize), propagateMinConstraints = true) { preview() }
+                Text(
+                    text = label,
+                    modifier = Modifier.widthIn(max = 240.dp).padding(horizontal = 8.dp),
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (actions.isNotEmpty()) {
+                    FlowRow(Modifier.widthIn(max = 280.dp), horizontalArrangement = Arrangement.Center) {
+                        actions.forEach { action ->
+                            M4Button(
+                                text = action.label,
+                                onClick = { open.targetState = false; action.onClick() },
+                                style = M4ButtonStyle.Text
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Centraliza o cartão acima do ícone, sem sair da tela. [margin] é a folga já incluída no conteúdo. */
+internal class AboveAnchor(
+    private val margin: Int,
+    private val onOrigin: (TransformOrigin) -> Unit
+) : PopupPositionProvider {
+    override fun calculatePosition(
+        anchorBounds: IntRect,
+        windowSize: IntSize,
+        layoutDirection: LayoutDirection,
+        popupContentSize: IntSize
+    ): IntOffset {
+        val center = anchorBounds.center.x
+        val x = (center - popupContentSize.width / 2).coerceIn(0, (windowSize.width - popupContentSize.width).coerceAtLeast(0))
+        val above = anchorBounds.top - popupContentSize.height
+        val fitsAbove = above + margin >= 0
+        val pivotX = if (popupContentSize.width == 0) 0.5f else (center - x) / popupContentSize.width.toFloat()
+        onOrigin(TransformOrigin(pivotX, if (fitsAbove) 1f else 0f))
+        return IntOffset(x, if (fitsAbove) above else anchorBounds.bottom)
+    }
+}

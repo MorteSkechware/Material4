@@ -109,6 +109,19 @@ AppIconProgress(progress = 0.4f, label = "Meu app") {
 ProgressCaption("Baixando", "Meu app") // texto solto, abaixo do ícone
 ```
 
+Ao segurar um ícone, ele aparece maior em um cartão logo acima, com o nome e as opções. O dock já faz isso; passe as opções em `actions`. Em outras telas, use:
+
+```kotlin
+HoldableIcon(
+    label = "Meu app",
+    onClick = { /* abrir */ },
+    preview = { Image(appIcon, contentDescription = null) },
+    actions = listOf(M4IconAction("Informações") { /* abrir detalhes */ })
+) {
+    Image(appIcon, contentDescription = "Meu app", Modifier.size(48.dp))
+}
+```
+
 ### Identidade visual
 
 Os componentes usam três elementos próprios, tirados do robô de progresso:

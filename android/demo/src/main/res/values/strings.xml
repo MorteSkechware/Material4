@@ -18,6 +18,8 @@
     <string name="demo_uninstall_title">Desinstalando o Material 4</string>
     <string name="demo_uninstall_body">Só uma simulação: nada é removido.</string>
     <string name="demo_uninstall_done">Desinstalação concluída</string>
+    <string name="demo_icon_open">Abrir</string>
+    <string name="demo_icon_info">Informações</string>
     <string name="demo_progress_error">Mostrar como erro</string>
     <string name="demo_open_menu">Abrir gaveta</string>
     <string name="demo_reset">Reiniciar demonstração</string>

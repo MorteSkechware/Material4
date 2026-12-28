@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.lvl3234.material4.R
@@ -65,6 +66,7 @@ private const val FlingTimeoutMillis = 60L
 
 /**
  * Dock circular. O usuário gira a roda com o dedo e toca em um app para abrir.
+ * Segurar um app mostra o ícone maior logo acima, com as opções de [actions].
  * Tocar fora da roda ou voltar chama [onDismiss].
  *
  * @param enteringFromBottom direção da transição: true entra por baixo, false entra por cima.
@@ -79,6 +81,7 @@ fun RotaryAppDockSheet(
     onSelectApp: (DockAppItem) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    actions: (DockAppItem) -> List<M4IconAction> = { emptyList() },
     icon: @Composable (DockAppItem) -> Unit = { DockInitial(it) }
 ) {
     val direction = if (enteringFromBottom) 1 else -1
@@ -105,7 +108,7 @@ fun RotaryAppDockSheet(
             enter = slideInVertically(Material4Tokens.motion()) { it * direction } + fadeIn(),
             exit = slideOutVertically(Material4Tokens.motion()) { it * direction } + fadeOut()
         ) {
-            RotaryWheel(apps, tierConfig, onSelectApp, icon)
+            RotaryWheel(apps, tierConfig, onSelectApp, actions, icon)
         }
     }
 }
@@ -115,6 +118,7 @@ private fun RotaryWheel(
     apps: List<DockAppItem>,
     tierConfig: DeviceTierConfig,
     onSelectApp: (DockAppItem) -> Unit,
+    actions: (DockAppItem) -> List<M4IconAction>,
     icon: @Composable (DockAppItem) -> Unit
 ) {
     if (apps.isEmpty()) return
@@ -198,11 +202,11 @@ private fun RotaryWheel(
                     fun angle() = wheelSlots(position.value, apps.size, slotCount)
                         .firstOrNull { it.appIndex == appIndex }?.angle ?: 180f
 
-                    Surface(
+                    HoldableIcon(
+                        label = app.label,
                         onClick = { onSelectApp(app) },
-                        shape = CircleShape,
-                        color = Material4Tokens.SurfaceElevated,
-                        shadowElevation = if (tierConfig.enableDynamicShadows) 6.dp else 0.dp,
+                        preview = { DockIcon { icon(app) } },
+                        actions = actions(app),
                         modifier = Modifier
                             .offset {
                                 val rad = Math.toRadians(angle().toDouble())
@@ -220,11 +224,23 @@ private fun RotaryWheel(
                             .size(ItemSize)
                             .semantics { contentDescription = app.label }
                     ) {
-                        Box(contentAlignment = Alignment.Center) { icon(app) }
+                        DockIcon(if (tierConfig.enableDynamicShadows) 6.dp else 0.dp) { icon(app) }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun DockIcon(elevation: Dp = 0.dp, icon: @Composable () -> Unit) {
+    Surface(
+        modifier = Modifier.size(ItemSize),
+        shape = CircleShape,
+        color = Material4Tokens.SurfaceElevated,
+        shadowElevation = elevation
+    ) {
+        Box(contentAlignment = Alignment.Center) { icon() }
     }
 }
 

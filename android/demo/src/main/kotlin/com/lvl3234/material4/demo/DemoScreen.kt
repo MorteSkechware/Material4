@@ -1,5 +1,6 @@
 package com.lvl3234.material4.demo
 
+import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -45,11 +46,13 @@ import com.lvl3234.material4.ui.AndroidHeadProgress
 import com.lvl3234.material4.ui.AppIconProgress
 import com.lvl3234.material4.ui.DevInspectorSheet
 import com.lvl3234.material4.ui.DockAppItem
+import com.lvl3234.material4.ui.HoldableIcon
 import com.lvl3234.material4.ui.M4Button
 import com.lvl3234.material4.ui.M4ButtonStyle
 import com.lvl3234.material4.ui.M4ConfirmDialog
 import com.lvl3234.material4.ui.M4GhostButton
 import com.lvl3234.material4.ui.M4GhostDrawer
+import com.lvl3234.material4.ui.M4IconAction
 import com.lvl3234.material4.ui.M4MessageDialog
 import com.lvl3234.material4.ui.M4NotificationItem
 import com.lvl3234.material4.ui.M4Switch
@@ -80,6 +83,9 @@ fun DemoScreen() {
     val apps by produceState(emptyList<DockAppItem>()) {
         value = withContext(Dispatchers.IO) { loadInstalledApps(context) }
     }
+
+    val openLabel = stringResource(R.string.demo_icon_open)
+    val infoLabel = stringResource(R.string.demo_icon_info)
 
     fun openDock(bottom: Boolean) {
         fromBottom = bottom
@@ -192,9 +198,10 @@ fun DemoScreen() {
             tierConfig = tier,
             onSelectApp = { app ->
                 DevModeController.setRotaryDockOpen(false)
-                context.packageManager.getLaunchIntentForPackage(app.packageName)?.let(context::startActivity)
+                context.openApp(app)
             },
             onDismiss = { DevModeController.setRotaryDockOpen(false) },
+            actions = { iconActions(context, it, openLabel, infoLabel) },
             icon = { AppIcon(it) }
         )
         DevInspectorSheet(tier)
@@ -204,6 +211,7 @@ fun DemoScreen() {
 /** Upgrade e desinstalação simulados: o robô e os ícones mostram o mesmo valor. */
 @Composable
 private fun UpgradeSample(tier: DeviceTierConfig, apps: List<DockAppItem>) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val upgrade by DevModeController.upgrade.collectAsStateWithLifecycle()
     val (isUpgrading, progress, isUninstalling) = upgrade
@@ -243,7 +251,16 @@ private fun UpgradeSample(tier: DeviceTierConfig, apps: List<DockAppItem>) {
             AndroidHeadProgress(progress ?: 0f, tier, isError = error, size = 200.dp, isUninstalling = isUninstalling)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 apps.forEach { app ->
-                    AppIconProgress(progress, app.label, size = 60.dp, isUninstalling = isUninstalling) { AppIcon(app) }
+                    HoldableIcon(
+                        label = app.label,
+                        onClick = { context.openApp(app) },
+                        preview = { AppIcon(app) },
+                        actions = iconActions(
+                            context, app, stringResource(R.string.demo_icon_open), stringResource(R.string.demo_icon_info)
+                        )
+                    ) {
+                        AppIconProgress(progress, app.label, size = 60.dp, isUninstalling = isUninstalling) { AppIcon(app) }
+                    }
                 }
             }
             AnimatedVisibility(isUpgrading || isUninstalling) {
@@ -283,6 +300,11 @@ private fun UpgradeSample(tier: DeviceTierConfig, apps: List<DockAppItem>) {
     }
 }
 
+private fun iconActions(context: Context, app: DockAppItem, open: String, info: String) = listOf(
+    M4IconAction(open) { context.openApp(app) },
+    M4IconAction(info) { context.openAppInfo(app) }
+)
+
 @Composable
 private fun demoNotifications() = listOf(
     M4NotificationItem("dock", stringResource(R.string.demo_notice_title), stringResource(R.string.demo_notice_body)),
@@ -295,7 +317,7 @@ private fun demoNotifications() = listOf(
 @Composable
 private fun AppIcon(app: DockAppItem) {
     val context = LocalContext.current
-    val sizePx = with(LocalDensity.current) { 44.dp.roundToPx() }
+    val sizePx = with(LocalDensity.current) { 64.dp.roundToPx() }
     val icon by produceState<ImageBitmap?>(null, app.packageName) {
         value = withContext(Dispatchers.IO) { loadAppIcon(context, app.packageName, sizePx) }
     }

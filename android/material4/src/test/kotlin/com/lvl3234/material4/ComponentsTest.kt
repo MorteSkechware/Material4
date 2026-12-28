@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assertIsDisplayed
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertRangeInfoEquals
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -28,6 +30,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.lvl3234.material4.state.DevModeController
 import kotlin.math.cos
@@ -285,6 +291,47 @@ class ComponentsTest {
         compose.mainClock.advanceTimeBy(100)
         compose.onNodeWithContentDescription("Agenda").assertRangeInfoEquals(ProgressBarRangeInfo.Indeterminate)
         compose.onNodeWithContentDescription("Desinstalando: restam 100%").assertExists()
+    }
+
+    @Test
+    fun `segurar um app do dock mostra o cartao com as opcoes sem abrir o app`() {
+        val chosen = mutableListOf<String>()
+        compose.setContent {
+            Material4Theme {
+                RotaryAppDockSheet(
+                    visible = true,
+                    apps = apps,
+                    enteringFromBottom = true,
+                    tierConfig = DevModeController.detectDeviceTier(8192, 35),
+                    onSelectApp = { selected += it.label },
+                    onDismiss = {},
+                    actions = { app -> listOf(M4IconAction("Informações") { chosen += app.label }) }
+                )
+            }
+        }
+        compose.onNodeWithContentDescription("App 1").performTouchInput { longClick() }
+        compose.onNodeWithText("App 1").assertIsDisplayed()
+        assertTrue(selected.isEmpty())
+
+        compose.onNodeWithText("Informações").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("App 1"), chosen)
+        compose.onNodeWithText("Informações").assertDoesNotExist()
+    }
+
+    @Test
+    fun `cartao fica acima do icone, ou abaixo quando nao cabe, sem sair da tela`() {
+        var origin = TransformOrigin.Center
+        val provider = AboveAnchor(margin = 10) { origin = it }
+        fun place(left: Int, top: Int) = provider.calculatePosition(
+            IntRect(left, top, left + 60, top + 60), IntSize(400, 800), LayoutDirection.Ltr, IntSize(200, 180)
+        )
+        assertEquals(IntOffset(100, 220), place(170, 400))
+        assertEquals(TransformOrigin(0.5f, 1f), origin)
+        assertEquals(IntOffset(0, 220), place(0, 400))
+        assertEquals("cresce a partir do ícone", TransformOrigin(0.15f, 1f), origin)
+        assertEquals(IntOffset(200, 110), place(340, 50))
+        assertEquals(0f, origin.pivotFractionY)
     }
 
     @Test
