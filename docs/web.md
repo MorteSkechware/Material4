@@ -24,6 +24,9 @@ src/core/settings.js              Gravação no localStorage
 src/core/boot.js                  Inicialização, cria window.M4App
 src/components/m4-components.css  Componentes
 src/components/m4-components.js   Tabs, modal e snackbar
+src/components/m4-foundation.css  Escalas de tipografia, espaçamento e elevação
+src/components/m4-basics.css      Variantes de botão e card, seleção, chips e listas
+examples/index.html               Tela de exemplo da base de design
 src/dashboard/                    Interface do Dashboard e teste de API
 ```
 
@@ -41,6 +44,13 @@ engine.importJSON(engine.exportJSON());
 ```
 
 A importação aceita cores em hex e medidas em `px`, `rem` ou `em`, e recusa o resto.
+
+## Base de design
+
+Carregue os estilos nesta ordem: `m4-components.css`, `m4-foundation.css`, `m4-basics.css`. Abra `examples/index.html` para ver tudo em cada tema; essa página não grava nada.
+
+- **Tipografia:** `m4-display`, `m4-headline`, `m4-title`, `m4-body` e `m4-caption`, todas proporcionais a `typography.baseSize`.
+- **Espaçamento:** `--m4-space-2xs` até `--m4-space-3xl`. As pontas são calculadas a partir de `xs` e `lg`.
 
 ## Filtro de rede
 

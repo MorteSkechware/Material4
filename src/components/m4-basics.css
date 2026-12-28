@@ -1,0 +1,60 @@
+/**
+ * Material 4 - Componentes básicos
+ * Variantes de botão, campo e card, seleção, chips e listas.
+ * Carregue depois de m4-components.css e m4-foundation.css.
+ */
+
+/* Botões: ênfases além de .m4-btn, .m4-btn-outline e .m4-btn-danger. */
+a.m4-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.m4-btn-tonal { background: var(--m4-color-surfaceElevated); color: var(--m4-color-textPrimary); }
+.m4-btn-text { background: transparent; color: var(--m4-color-accent); }
+
+/* Campos: erro no controle e área de texto comum (a padrão usa fonte de código). */
+.m4-input[aria-invalid='true'] { border-color: var(--m4-color-danger); box-shadow: inset 0 0 0 1px var(--m4-color-danger); }
+textarea.m4-textarea { min-height: 104px; font: inherit; font-size: 16px; }
+
+/* Seleção: <label class="m4-check"><input type="checkbox"> Texto</label>, também com radio. */
+.m4-check { display: flex; align-items: center; gap: var(--m4-space-sm); min-height: 44px; cursor: pointer; }
+.m4-check input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--m4-color-accent); }
+
+/* Cards */
+.m4-card-elevated { border-color: transparent; background: var(--m4-color-surfaceElevated); box-shadow: var(--m4-elevation-2); }
+.m4-card-outlined { background: transparent; }
+/* Card inteiro clicável: use em <a> ou <button>. */
+.m4-card-action { width: 100%; text-align: start; text-decoration: none; color: inherit; cursor: pointer; }
+.m4-card-action:active { border-color: var(--m4-color-accent); }
+@media (hover: hover) {
+  .m4-card-action:hover { border-color: var(--m4-color-accentSecondary); }
+}
+
+/* Chips de filtro: <button class="m4-chip" aria-pressed="true"> */
+.m4-chip {
+  appearance: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--m4-color-border);
+  border-radius: var(--m4-radius-pill);
+  background: transparent;
+  color: var(--m4-color-textPrimary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.m4-chip[aria-pressed='true'] { background: var(--m4-color-accentSoft); border-color: var(--m4-color-accent); }
+.m4-chip[aria-pressed='true']::before { content: '✓'; margin-inline-end: var(--m4-space-xs); }
+
+/* Listas: :where mantém o padding do card quando a lista também é .m4-card. */
+:where(.m4-list) { list-style: none; margin: 0; padding: 0; }
+.m4-list > li { display: flex; align-items: center; gap: var(--m4-space-sm); min-height: 60px; }
+.m4-list > li + li { border-top: 1px solid var(--m4-color-border); }
+.m4-list-main { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.m4-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--m4-radius-sm);
+  background: var(--m4-color-surfaceElevated);
+  font-weight: 700;
+}
