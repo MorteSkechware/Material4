@@ -10,6 +10,15 @@
     <string name="home_open">Abrir</string>
     <string name="home_pin">Fixar</string>
     <string name="home_unpin">Desafixar</string>
+    <string name="home_take_out">Tirar da pasta</string>
+    <string name="home_rename">Renomear</string>
+    <string name="home_dissolve">Desfazer pasta</string>
+    <string name="home_folder">Pasta</string>
+    <string name="home_folder_name">Nome da pasta</string>
+    <string name="home_folder_close">Fechar pasta</string>
+    <string name="home_move_before">Mover para antes</string>
+    <string name="home_move_after">Mover para depois</string>
+    <string name="home_full">A tela inicial está cheia. Junte apps em uma pasta.</string>
     <string name="home_info">Informações</string>
     <string name="home_uninstall">Desinstalar</string>
     <string name="home_installing">Instalando %1$s</string>

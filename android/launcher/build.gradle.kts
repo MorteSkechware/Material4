@@ -11,7 +11,7 @@ android {
         applicationId = "com.lvl3234.material4.launcher"
         minSdk = 24
         targetSdk = 35
-        versionCode = 2
+        versionCode = 3
         versionName = providers.gradleProperty("material4.version").get()
     }
     buildTypes {

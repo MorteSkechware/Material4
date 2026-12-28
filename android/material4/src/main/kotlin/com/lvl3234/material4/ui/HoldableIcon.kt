@@ -25,6 +25,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -71,6 +72,7 @@ private val CardMargin = 12.dp
  * Ícone que afunda de leve ao toque. Ao segurar, ele aparece maior em um cartão logo acima, com o nome
  * e as [actions], uma por linha. Sem espaço acima, o cartão aparece abaixo. Tocar fora ou voltar fecha.
  *
+ * @param isDragged fecha o cartão quando o ícone passa a ser arrastado.
  * @param preview desenho mostrado no cartão. Deve ocupar todo o espaço que recebe.
  * @param content o ícone na tela.
  */
@@ -81,11 +83,13 @@ fun HoldableIcon(
     preview: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     actions: List<M4IconAction> = emptyList(),
+    isDragged: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectIsPressedAsState()
     val open = remember { MutableTransitionState(false) }
+    LaunchedEffect(isDragged) { if (isDragged) open.targetState = false }
     val scale = animateFloatAsState(
         if (pressed && !open.targetState) 0.9f else 1f, Material4Tokens.motion(), label = "m4_icon_press"
     )

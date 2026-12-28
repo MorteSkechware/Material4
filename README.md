@@ -23,10 +23,13 @@ O app **Material 4 Início** substitui a tela inicial do celular:
 
 - Arraste para cima, ou toque na busca, para ver todos os apps e buscar.
 - Segure um app para abrir, fixar na tela inicial, ver as informações ou desinstalar.
-- O botão verde abre o dock circular com os apps fixados, até oito.
+- Segure e arraste para mudar de lugar. Solte um app no meio de outro para criar uma pasta.
+- O botão verde abre o dock circular com os apps fixados, inclusive os das pastas.
 - Instalações em andamento aparecem com o ícone do app enchendo, do Android 10 em diante.
 
-Instale, abra e toque em “Usar como tela inicial”. Para voltar à anterior, abra as configurações do Android, busque por “app de início” e escolha a outra. Ainda não há widgets, pastas nem apps do perfil de trabalho.
+Instale, abra e toque em “Usar como tela inicial”. Para voltar à anterior, abra as configurações do Android, busque por “app de início” e escolha a outra. Cabem até 20 apps ou pastas, e as pastas não têm limite de apps. Ainda não há widgets nem apps do perfil de trabalho.
+
+![Tela com pastas, app sendo solto sobre outro, opções da pasta e pasta aberta](docs/img/pastas.png)
 
 ## O que torna o Material 4 diferente
 
@@ -80,7 +83,7 @@ dependencyResolutionManagement {
 }
 
 // build.gradle.kts do app
-dependencies { implementation("com.lvl3234.material4:materiais:3.0.0") }
+dependencies { implementation("com.lvl3234.material4:materiais:3.1.0") }
 ```
 
 Depois, envolva a tela com o tema:
@@ -123,7 +126,7 @@ cd android
 
 ## Situação
 
-- O módulo Android está na versão 3.0.0, com testes automáticos.
+- O módulo Android está na versão 3.1.0, com testes automáticos.
 - Próximas peças: barra do topo, campo de texto, filtros, abas, carrossel, data e hora.
 - A versão web está em revisão e ainda não faz parte da branch principal.
 

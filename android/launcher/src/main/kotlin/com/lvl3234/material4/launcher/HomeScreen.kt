@@ -43,11 +43,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,6 +75,7 @@ import com.lvl3234.material4.ui.DeviceTierConfig
 import com.lvl3234.material4.ui.DockAppItem
 import com.lvl3234.material4.ui.HoldableIcon
 import com.lvl3234.material4.ui.M4Button
+import com.lvl3234.material4.ui.M4FolderIcon
 import com.lvl3234.material4.ui.M4IconAction
 import com.lvl3234.material4.ui.M4Pill
 import com.lvl3234.material4.ui.M4SearchField
@@ -81,9 +84,10 @@ import com.lvl3234.material4.ui.RotaryAppDockSheet
 import com.lvl3234.material4.ui.m4Shape
 import java.text.SimpleDateFormat
 import java.util.Date
+import java.util.UUID
 import kotlinx.coroutines.delay
 
-enum class HomeLayer { Home, Apps, Dock }
+enum class HomeLayer { Home, Apps, Dock, Folder }
 
 @Immutable
 class HomeActions(
@@ -91,19 +95,25 @@ class HomeActions(
     val info: (DockAppItem) -> Unit,
     val uninstall: (DockAppItem) -> Unit,
     val togglePin: (DockAppItem) -> Unit,
-    val setAsHome: () -> Unit
+    val setAsHome: () -> Unit,
+    /** Avisa que não cabe mais nada na tela inicial. */
+    val showFull: () -> Unit,
+    /** Nome sugerido para uma pasta nova com esses pacotes. */
+    val nameFolder: (List<String>) -> String
 )
 
 /**
  * Tela inicial sobre o papel de parede: relógio, instalações em andamento, apps fixados e busca.
- * Os quatro primeiros fixados ficam no painel de baixo. Arrastar para cima abre a lista de apps.
+ * Segurar e arrastar um app organiza a tela e cria pastas. Arrastar para cima abre a lista de apps.
  *
  * @param apps null enquanto a lista ainda está sendo lida.
+ * @param layout só com apps que estão em [apps].
  */
 @Composable
 fun HomeScreen(
     apps: List<DockAppItem>?,
-    pinned: List<String>,
+    layout: HomeLayout,
+    onLayoutChange: (HomeLayout) -> Unit,
     installs: List<AppInstall>,
     isDefault: Boolean,
     tierConfig: DeviceTierConfig,
@@ -112,7 +122,17 @@ fun HomeScreen(
     actions: HomeActions,
     icon: @Composable (DockAppItem) -> Unit
 ) {
-    val pinnedApps = remember(apps, pinned) { if (pinned.isEmpty()) emptyList() else apps.orEmpty().pick(pinned) }
+    val byPackage = remember(apps) { apps.orEmpty().associateBy { it.packageName } }
+    val pinned = remember(layout) { layout.packages.toSet() }
+    var folderId by rememberSaveable { mutableStateOf<String?>(null) }
+    var renaming by remember { mutableStateOf(false) }
+    val looks = actionLooks()
+
+    fun openFolder(folder: HomeFolder, rename: Boolean = false) {
+        folderId = folder.id
+        renaming = rename
+        onLayerChange(HomeLayer.Folder)
+    }
     val openApps by rememberUpdatedState { onLayerChange(HomeLayer.Apps) }
 
     // Na tela inicial, voltar não leva a lugar nenhum.
@@ -145,14 +165,32 @@ fun HomeScreen(
                     Clock()
                     if (!isDefault) SetAsHome(actions.setAsHome)
                     installs.firstOrNull()?.let { Install(it) }
-                    Spacer(Modifier.weight(1f))
-                    pinnedApps.drop(HomeColumns).chunked(HomeColumns).forEach { AppRow(it, iconSize, true, actions, icon) }
-                    if (pinnedApps.isNotEmpty()) {
-                        Surface(shape = m4Shape(32.dp), color = Glass) {
-                            AppRow(pinnedApps.take(HomeColumns), iconSize, false, actions, icon, Modifier.padding(vertical = 14.dp))
-                        }
-                    } else if (apps != null) {
+                    if (apps != null && layout.items.isEmpty()) {
+                        Spacer(Modifier.weight(1f))
                         Text(stringResource(R.string.home_pin_hint), Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                    } else {
+                        HomeGrid(
+                            layout = layout,
+                            iconSize = iconSize,
+                            onLayoutChange = onLayoutChange,
+                            newFolder = { HomeFolder(UUID.randomUUID().toString(), actions.nameFolder(it), it) },
+                            modifier = Modifier.fillMaxWidth().weight(1f)
+                        ) { item, size, showLabel, isDragged ->
+                            when (item) {
+                                is HomeApp -> byPackage[item.packageName]?.let { app ->
+                                    HomeCell(
+                                        app.label, size, showLabel, isDragged, { actions.open(app) },
+                                        iconActions(app, looks.unpin, actions.togglePin, actions, looks)
+                                    ) { icon(app) }
+                                }
+                                is HomeFolder -> HomeCell(
+                                    item.name, size, showLabel, isDragged, { openFolder(item) },
+                                    folderActions(looks, { openFolder(item) }, { openFolder(item, rename = true) }) {
+                                        layout.dissolve(item.id).let { if (it != null) onLayoutChange(it) else actions.showFull() }
+                                    }
+                                ) { FolderIcon(item, byPackage, icon) }
+                            }
+                        }
                     }
                     SearchBar(onSearch = openApps, onDock = { onLayerChange(HomeLayer.Dock) })
                 }
@@ -167,42 +205,57 @@ fun HomeScreen(
             AppList(apps.orEmpty(), pinned, actions, icon)
         }
 
-        val looks = actionLooks()
+        // Guarda a última pasta para ela não sumir antes da animação de saída.
+        val folder = layout.items.find { it is HomeFolder && it.id == folderId } as? HomeFolder
+        var lastFolder by remember { mutableStateOf(folder) }
+        if (folder != null) lastFolder = folder
+        LaunchedEffect(layer, folder == null) {
+            // Uma pasta com um app só deixa de existir.
+            if (layer == HomeLayer.Folder && folder == null && apps != null) onLayerChange(HomeLayer.Home)
+        }
+        AnimatedVisibility(
+            visible = layer == HomeLayer.Folder && folder != null,
+            enter = fadeIn(Material4Tokens.effects()) + scaleIn(Material4Tokens.motion(), initialScale = 0.8f),
+            exit = fadeOut(Material4Tokens.effects()) + scaleOut(Material4Tokens.effects(), targetScale = 0.8f)
+        ) {
+            lastFolder?.let { open ->
+                FolderPanel(
+                    folder = open,
+                    iconSize = iconSize,
+                    startRenaming = renaming,
+                    onRename = { onLayoutChange(layout.rename(open.id, it)) },
+                    onDismiss = { onLayerChange(HomeLayer.Home) }
+                ) { packageName, size ->
+                    byPackage[packageName]?.let { app ->
+                        HomeCell(
+                            app.label, size, true, false, { onLayerChange(HomeLayer.Home); actions.open(app) },
+                            iconActions(app, looks.takeOut, {
+                                layout.takeOut(it.packageName).let { next -> if (next != null) onLayoutChange(next) else actions.showFull() }
+                            }, actions, looks)
+                        ) { icon(app) }
+                    }
+                }
+            }
+        }
+
         RotaryAppDockSheet(
             visible = layer == HomeLayer.Dock,
-            apps = pinnedApps.ifEmpty { apps.orEmpty() },
+            apps = remember(apps, layout) { apps.orEmpty().pick(layout.packages) },
             enteringFromBottom = true,
             tierConfig = tierConfig,
             onSelectApp = { onLayerChange(HomeLayer.Home); actions.open(it) },
             onDismiss = { onLayerChange(HomeLayer.Home) },
-            actions = { iconActions(it, it.packageName in pinned, actions, looks) },
+            actions = { iconActions(it, if (it.packageName in pinned) looks.unpin else looks.pin, actions.togglePin, actions, looks) },
             icon = icon
         )
     }
 }
 
 private val Scrim = Material4Tokens.Surface
-private val Glass = Material4Tokens.SurfaceContainer.copy(alpha = 0.72f)
-private const val HomeColumns = 4
+internal val Glass = Material4Tokens.SurfaceContainer.copy(alpha = 0.72f)
 
 /** Ícone proporcional à coluna, para telas largas ou com zoom baixo não ficarem com ícones perdidos no espaço. */
 private fun iconSize(width: Dp, columns: Int): Dp = ((width - 32.dp) / columns * 0.68f).coerceIn(48.dp, 80.dp)
-
-/** Fileira de até [HomeColumns] apps, sem nomes quando está no painel. */
-@Composable
-private fun AppRow(
-    apps: List<DockAppItem>,
-    iconSize: Dp,
-    showLabels: Boolean,
-    actions: HomeActions,
-    icon: @Composable (DockAppItem) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(modifier.fillMaxWidth()) {
-        apps.forEach { app -> AppCell(app, true, iconSize, showLabels, actions, Modifier.weight(1f), icon) }
-        if (showLabels) repeat(HomeColumns - apps.size) { Spacer(Modifier.weight(1f)) }
-    }
-}
 
 @Composable
 private fun SearchBar(onSearch: () -> Unit, onDock: () -> Unit) {
@@ -285,10 +338,11 @@ private fun Install(install: AppInstall) {
 @Composable
 private fun AppList(
     apps: List<DockAppItem>,
-    pinned: List<String>,
+    pinned: Set<String>,
     actions: HomeActions,
     icon: @Composable (DockAppItem) -> Unit
 ) {
+    val looks = actionLooks()
     var query by remember { mutableStateOf("") }
     val found = remember(apps, query) { apps.search(query) }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)) {
@@ -315,7 +369,11 @@ private fun AppList(
                     verticalArrangement = Arrangement.spacedBy(20.dp)
                 ) {
                     items(found, key = { it.packageName }) { app ->
-                        AppCell(app, app.packageName in pinned, iconSize, true, actions, Modifier.animateItem(), icon)
+                        HomeCell(
+                            app.label, iconSize, true, false, { actions.open(app) },
+                            iconActions(app, if (app.packageName in pinned) looks.unpin else looks.pin, actions.togglePin, actions, looks),
+                            Modifier.animateItem()
+                        ) { icon(app) }
                     }
                 }
             }
@@ -323,28 +381,31 @@ private fun AppList(
     }
 }
 
+/** Um lugar da tela: ícone, nome e as opções de quando a pessoa segura. */
 @Composable
-private fun AppCell(
-    app: DockAppItem,
-    pinned: Boolean,
+private fun HomeCell(
+    label: String,
     iconSize: Dp,
     showLabel: Boolean,
-    actions: HomeActions,
-    modifier: Modifier,
-    icon: @Composable (DockAppItem) -> Unit
+    isDragged: Boolean,
+    onClick: () -> Unit,
+    actions: List<M4IconAction>,
+    modifier: Modifier = Modifier,
+    icon: @Composable () -> Unit
 ) {
     HoldableIcon(
-        label = app.label,
-        onClick = { actions.open(app) },
-        preview = { icon(app) },
-        modifier = if (showLabel) modifier else modifier.semantics { contentDescription = app.label },
-        actions = iconActions(app, pinned, actions, actionLooks())
+        label = label,
+        onClick = onClick,
+        preview = icon,
+        modifier = if (showLabel) modifier else modifier.semantics { contentDescription = label },
+        actions = actions,
+        isDragged = isDragged
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.size(iconSize), propagateMinConstraints = true) { icon(app) }
+            Box(Modifier.size(iconSize), propagateMinConstraints = true) { icon() }
             if (showLabel) {
                 Text(
-                    text = app.label,
+                    text = label,
                     modifier = Modifier.padding(horizontal = 4.dp),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -356,27 +417,48 @@ private fun AppCell(
     }
 }
 
+@Composable
+private fun FolderIcon(folder: HomeFolder, apps: Map<String, DockAppItem>, icon: @Composable (DockAppItem) -> Unit) {
+    M4FolderIcon(folder.packages.size) { index -> apps[folder.packages[index]]?.let { icon(it) } }
+}
+
 /** Nome e desenho de uma opção do menu. */
 private class ActionLook(val label: String, @param:DrawableRes val drawable: Int)
 
-private class ActionLooks(val open: ActionLook, val pin: ActionLook, val unpin: ActionLook, val info: ActionLook, val uninstall: ActionLook)
+private class ActionLooks(
+    val open: ActionLook,
+    val pin: ActionLook,
+    val unpin: ActionLook,
+    val takeOut: ActionLook,
+    val info: ActionLook,
+    val uninstall: ActionLook,
+    val rename: ActionLook,
+    val dissolve: ActionLook
+)
 
 @Composable
 private fun actionLooks() = ActionLooks(
     open = ActionLook(stringResource(R.string.home_open), R.drawable.ic_open),
     pin = ActionLook(stringResource(R.string.home_pin), R.drawable.ic_pin),
     unpin = ActionLook(stringResource(R.string.home_unpin), R.drawable.ic_unpin),
+    takeOut = ActionLook(stringResource(R.string.home_take_out), R.drawable.ic_take_out),
     info = ActionLook(stringResource(R.string.home_info), R.drawable.ic_info),
-    uninstall = ActionLook(stringResource(R.string.home_uninstall), R.drawable.ic_uninstall)
+    uninstall = ActionLook(stringResource(R.string.home_uninstall), R.drawable.ic_uninstall),
+    rename = ActionLook(stringResource(R.string.home_rename), R.drawable.ic_rename),
+    dissolve = ActionLook(stringResource(R.string.home_dissolve), R.drawable.ic_take_out)
 )
 
-private fun iconActions(app: DockAppItem, pinned: Boolean, actions: HomeActions, looks: ActionLooks): List<M4IconAction> {
-    fun action(look: ActionLook, destructive: Boolean = false, run: (DockAppItem) -> Unit) =
-        M4IconAction(look.label, { Icon(painterResource(look.drawable), null) }, destructive) { run(app) }
-    return listOf(
-        action(looks.open, run = actions.open),
-        action(if (pinned) looks.unpin else looks.pin, run = actions.togglePin),
-        action(looks.info, run = actions.info),
-        action(looks.uninstall, destructive = true, run = actions.uninstall)
-    )
-}
+private fun action(look: ActionLook, destructive: Boolean = false, onClick: () -> Unit) =
+    M4IconAction(look.label, { Icon(painterResource(look.drawable), null) }, destructive, onClick)
+
+/** @param place opção que muda onde o app fica: fixar, desafixar ou tirar da pasta. */
+private fun iconActions(app: DockAppItem, place: ActionLook, onPlace: (DockAppItem) -> Unit, actions: HomeActions, looks: ActionLooks) = listOf(
+    action(looks.open) { actions.open(app) },
+    action(place) { onPlace(app) },
+    action(looks.info) { actions.info(app) },
+    action(looks.uninstall, destructive = true) { actions.uninstall(app) }
+)
+
+private fun folderActions(looks: ActionLooks, onOpen: () -> Unit, onRename: () -> Unit, onDissolve: () -> Unit) = listOf(
+    action(looks.open, onClick = onOpen), action(looks.rename, onClick = onRename), action(looks.dissolve, onClick = onDissolve)
+)

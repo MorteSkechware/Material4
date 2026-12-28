@@ -13,6 +13,7 @@
             android:clearTaskOnLaunch="true"
             android:exported="true"
             android:launchMode="singleTask"
+            android:screenOrientation="nosensor"
             android:stateNotNeeded="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>

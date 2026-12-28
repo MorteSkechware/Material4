@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import com.lvl3234.material4.ui.DeviceTierConfig
@@ -40,20 +41,22 @@ class HomeTest {
 
     private val apps = listOf("Agenda", "Câmera", "Mapas", "Música").map { DockAppItem("app.$it", it) }
     private val done = mutableListOf<String>()
-    private var pinned by mutableStateOf(listOf("app.Mapas"))
+    private var layout by mutableStateOf(HomeLayout.of(listOf("app.Mapas")))
     private var layer by mutableStateOf(HomeLayer.Home)
     private var isDefault by mutableStateOf(true)
 
     private fun show() = compose.setContent {
         Material4Theme {
             HomeScreen(
-                apps, pinned, emptyList(), isDefault, DeviceTierConfig.of(8192, 35), layer, { layer = it },
+                apps, layout, { layout = it }, emptyList(), isDefault, DeviceTierConfig.of(8192, 35), layer, { layer = it },
                 HomeActions(
                     open = { done += "abrir ${it.label}" },
                     info = { done += "info ${it.label}" },
                     uninstall = { done += "desinstalar ${it.label}" },
-                    togglePin = { pinned = pinned + it.packageName },
-                    setAsHome = { done += "tela inicial" }
+                    togglePin = { layout = layout.add(it.packageName)!! },
+                    setAsHome = { done += "tela inicial" },
+                    showFull = { done += "cheia" },
+                    nameFolder = { "Pasta" }
                 ),
                 icon = { Box {} }
             )
@@ -91,7 +94,7 @@ class HomeTest {
         compose.onNodeWithText("Agenda").performTouchInput { longClick() }
         compose.onNodeWithText("Fixar").performClick()
         compose.waitForIdle()
-        assertTrue("app.Agenda" in pinned)
+        assertTrue("app.Agenda" in layout.packages)
 
         compose.onNodeWithText("Agenda").performTouchInput { longClick() }
         compose.onNodeWithText("Desafixar").assertIsDisplayed()
@@ -108,13 +111,66 @@ class HomeTest {
         assertEquals(listOf("tela inicial"), done)
     }
 
+    /** Segura o item em [from], arrasta até [to] em pequenos passos e solta. */
+    private fun drag(from: String, to: Offset, wait: Long = 0) {
+        val start = compose.onNodeWithContentDescription(from).fetchSemanticsNode().boundsInRoot.center
+        compose.onRoot().performTouchInput {
+            down(start)
+            advanceEventTime(viewConfiguration.longPressTimeoutMillis + 100)
+            for (step in 1..10) moveTo(start + (to - start) * (step / 10f))
+        }
+        compose.mainClock.advanceTimeBy(wait)
+        compose.onRoot().performTouchInput { up() }
+        compose.waitForIdle()
+    }
+
+    private fun center(label: String) = compose.onNodeWithContentDescription(label).fetchSemanticsNode().boundsInRoot.center
+
     @Test
-    fun `fixados ficam salvos, em ordem e no maximo oito`() {
-        val context: Context = RuntimeEnvironment.getApplication()
-        val store = PinnedApps(context)
-        (1..9).forEach { store.toggle("app.$it") }
-        store.toggle("app.5")
-        assertEquals(listOf(2, 3, 4, 6, 7, 8, 9).map { "app.$it" }, PinnedApps(context).packages.value)
+    fun `arrastar um app sobre outro cria a pasta, que abre, muda de nome e se desfaz`() {
+        layout = HomeLayout.of(listOf("app.Agenda", "app.Mapas", "app.Música"))
+        show()
+        drag("Agenda", center("Mapas"))
+        val folder = layout.dock.first() as HomeFolder
+        assertEquals(listOf("app.Mapas", "app.Agenda"), folder.packages)
+        assertEquals(2, layout.dock.size)
+        assertEquals("segurar e arrastar não abre o app", emptyList<String>(), done)
+
+        compose.onNodeWithContentDescription("Pasta").performClick()
+        compose.waitForIdle()
+        assertEquals(HomeLayer.Folder, layer)
+        compose.onNodeWithContentDescription("Nome da pasta").performTextReplacement("Dia a dia")
+        assertEquals("Dia a dia", (layout.dock.first() as HomeFolder).name)
+
+        compose.onNodeWithText("Agenda").performTouchInput { longClick() }
+        compose.onNodeWithText("Tirar da pasta").performClick()
+        compose.waitForIdle()
+        assertEquals("sobrou um app, então a pasta fecha", HomeLayer.Home, layer)
+        assertEquals(HomeLayout(listOf(HomeApp("app.Mapas"), HomeApp("app.Música")), listOf(HomeApp("app.Agenda"))), layout)
+    }
+
+    @Test
+    fun `arrastar muda a ordem, com ou sem espera, e leva do painel para a tela`() {
+        layout = HomeLayout.of(listOf("app.Agenda", "app.Mapas", "app.Música"))
+        show()
+        // Um pouco antes do fim da tela: fora do meio do último ícone.
+        val edge = center("Música").let { Offset(it.x + 70f, it.y) }
+        drag("Agenda", edge)
+        assertEquals(listOf("app.Mapas", "app.Música", "app.Agenda"), layout.packages)
+        drag("Mapas", center("Agenda").let { Offset(it.x + 70f, it.y) }, wait = 600)
+        assertEquals(listOf("app.Música", "app.Agenda", "app.Mapas"), layout.packages)
+
+        drag("Música", Offset(300f, 700f))
+        assertEquals(listOf("app.Agenda", "app.Mapas"), layout.dock.flatMap { it.packages })
+        assertEquals(listOf(HomeApp("app.Música")), layout.grid)
+    }
+
+    @Test
+    fun `segurar sem mover so abre o menu`() {
+        show()
+        compose.onNodeWithContentDescription("Mapas").performTouchInput { longClick() }
+        compose.onNodeWithText("Desafixar").assertIsDisplayed()
+        assertEquals(HomeLayout.of(listOf("app.Mapas")), layout)
     }
 
     @Test

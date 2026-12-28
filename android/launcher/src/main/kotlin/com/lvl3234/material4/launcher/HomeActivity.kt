@@ -9,6 +9,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,6 +24,7 @@ import com.lvl3234.material4.apps.openApp
 import com.lvl3234.material4.apps.openAppInfo
 import com.lvl3234.material4.apps.requestHomeIntent
 import com.lvl3234.material4.apps.requestUninstall
+import com.lvl3234.material4.apps.sharedCategory
 import com.lvl3234.material4.dev.DevInspectorSheet
 import com.lvl3234.material4.dev.TokenOverlay
 import com.lvl3234.material4.state.DevModeController
@@ -38,18 +40,24 @@ class HomeActivity : ComponentActivity() {
         DevModeController.init(this)
         val bars = SystemBarStyle.dark(Color.TRANSPARENT)
         enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
-        val pinned = PinnedApps(this) { essentialApps(this) }
+        val store = HomeStore(this) { essentialApps(this) }
         setContent {
             val tier by DevModeController.tierConfig.collectAsStateWithLifecycle()
             // null enquanto a primeira leitura não termina, para não mostrar "vazio" por engano.
             val apps by remember { installedApps(this) }.collectAsStateWithLifecycle(null)
             // Virar a tela inicial padrão libera o progresso das instalações, por isso a leitura recomeça.
             val installs by remember(isDefault) { activeInstalls(this) }.collectAsStateWithLifecycle(emptyList())
-            val pins by pinned.packages.collectAsStateWithLifecycle()
+            val saved by store.layout.collectAsStateWithLifecycle()
+            // Quem foi desinstalado sai da tela, e de vez na próxima mudança que a pessoa fizer.
+            val layout = remember(apps, saved) {
+                val installed = apps.orEmpty().mapTo(HashSet()) { it.packageName }
+                saved.filterPackages { it in installed }
+            }
             Material4Theme(tier) {
                 HomeScreen(
                     apps = apps,
-                    pinned = pins,
+                    layout = layout,
+                    onLayoutChange = store::save,
                     installs = installs,
                     isDefault = isDefault,
                     tierConfig = tier,
@@ -59,8 +67,13 @@ class HomeActivity : ComponentActivity() {
                         open = { safely { openApp(it) } },
                         info = { safely { openAppInfo(it) } },
                         uninstall = { safely { requestUninstall(it) } },
-                        togglePin = { pinned.toggle(it.packageName) },
-                        setAsHome = { safely { askHome.launch(requestHomeIntent()) } }
+                        togglePin = { app ->
+                            val next = if (app.packageName in layout.packages) layout.remove(app.packageName) else layout.add(app.packageName)
+                            if (next != null) store.save(next) else toast(R.string.home_full)
+                        },
+                        setAsHome = { safely { askHome.launch(requestHomeIntent()) } },
+                        showFull = { toast(R.string.home_full) },
+                        nameFolder = { sharedCategory(this, it) ?: getString(R.string.home_folder) }
                     ),
                     icon = { AppIcon(it) }
                 )
@@ -75,7 +88,7 @@ class HomeActivity : ComponentActivity() {
         isDefault = isDefaultHome()
     }
 
-    /** O botão Início, com a tela já aberta, fecha a lista e o dock. */
+    /** O botão Início, com a tela já aberta, fecha a lista, a pasta e o dock. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         layer = HomeLayer.Home
@@ -83,6 +96,8 @@ class HomeActivity : ComponentActivity() {
 
     /** O app pode ter sido removido ou desativado entre desenhar o ícone e o toque. */
     private fun safely(action: () -> Unit) {
-        runCatching(action).onFailure { Toast.makeText(this, R.string.home_failed, Toast.LENGTH_SHORT).show() }
+        runCatching(action).onFailure { toast(R.string.home_failed) }
     }
+
+    private fun toast(@StringRes text: Int) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
 }

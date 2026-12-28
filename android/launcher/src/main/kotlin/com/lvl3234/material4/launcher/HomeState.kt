@@ -8,26 +8,29 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Apps fixados na tela inicial, na ordem em que foram fixados e guardados no aparelho.
+ * Organização da tela inicial, guardada no aparelho.
  *
- * @param initial usado só enquanto a pessoa não fixou nem desafixou nada.
+ * @param initial apps usados só enquanto a pessoa não mudou nada.
  */
-class PinnedApps(context: Context, initial: () -> List<String> = { emptyList() }) {
+class HomeStore(context: Context, initial: () -> List<String> = { emptyList() }) {
     private val prefs = context.getSharedPreferences("material4_home", Context.MODE_PRIVATE)
-    private val _packages = MutableStateFlow(prefs.getString(KEY, null)?.split(',')?.filter(String::isNotEmpty) ?: initial())
-    val packages: StateFlow<List<String>> = _packages.asStateFlow()
+    private val _layout = MutableStateFlow(load() ?: HomeLayout.of(initial()))
+    val layout: StateFlow<HomeLayout> = _layout.asStateFlow()
 
-    /** Fixa ou desafixa. Com a tela cheia, o fixado mais antigo dá lugar ao novo. */
-    fun toggle(packageName: String) {
-        val current = _packages.value
-        val next = if (packageName in current) current - packageName else (current + packageName).takeLast(MAX)
-        _packages.value = next
-        prefs.edit().putString(KEY, next.joinToString(",")).apply()
+    fun save(layout: HomeLayout) {
+        _layout.value = layout
+        prefs.edit().putString(KEY, layout.toJson()).apply()
     }
 
-    companion object {
-        const val MAX = 8
-        private const val KEY = "pinned"
+    private fun load(): HomeLayout? {
+        prefs.getString(KEY, null)?.let { json -> return runCatching { HomeLayout.fromJson(json) }.getOrNull() }
+        // Versões até a 3.0.0 guardavam só uma lista de pacotes.
+        return prefs.getString(OLD_KEY, null)?.let { HomeLayout.of(it.split(',').filter(String::isNotEmpty)) }
+    }
+
+    private companion object {
+        const val KEY = "layout"
+        const val OLD_KEY = "pinned"
     }
 }
 
