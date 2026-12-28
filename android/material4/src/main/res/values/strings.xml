@@ -18,4 +18,10 @@
     <string name="m4_collapsed">Fechado</string>
     <string name="m4_search_clear">Limpar busca</string>
     <string name="m4_drawer_close">Fechar gaveta</string>
+    <string name="m4_back">Voltar</string>
+    <string name="m4_close">Fechar</string>
+    <string name="m4_month_previous">Mês anterior</string>
+    <string name="m4_month_next">Próximo mês</string>
+    <string name="m4_hour">Hora</string>
+    <string name="m4_minute">Minuto</string>
 </resources>

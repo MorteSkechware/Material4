@@ -51,4 +51,18 @@
     <string name="gallery_favorites">Marcar favorito</string>
     <string name="gallery_sizes">Tamanhos de botão</string>
     <string name="gallery_create">Criar</string>
+    <string name="gallery_tabs">Abas</string>
+    <string name="gallery_filters">Filtros</string>
+    <string name="gallery_photos">Fotos</string>
+    <string name="gallery_videos">Vídeos</string>
+    <string name="gallery_music">Música</string>
+    <string name="gallery_notes">Notas</string>
+    <string name="gallery_field">Campo de texto</string>
+    <string name="gallery_name">Seu nome</string>
+    <string name="gallery_name_help">Só um exemplo: nada é guardado.</string>
+    <string name="gallery_carousel">Carrossel</string>
+    <string name="gallery_tiles">Controles e medidor</string>
+    <string name="gallery_date">Calendário</string>
+    <string name="gallery_time">Hora</string>
+    <string name="gallery_rail">Barra lateral</string>
 </resources>

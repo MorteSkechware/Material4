@@ -26,6 +26,7 @@ import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeLeft
 import com.lvl3234.material4.ui.DeviceTierConfig
 import com.lvl3234.material4.ui.DockAppItem
+import com.lvl3234.material4.ui.M4IconAction
 import com.lvl3234.material4.ui.Material4Theme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -49,6 +50,7 @@ class HomeTest {
     private var layout by mutableStateOf(HomeLayout.of(listOf("app.Mapas")))
     private var layer by mutableStateOf(HomeLayer.Home)
     private var isDefault by mutableStateOf(true)
+    private var extras by mutableStateOf(HomeExtras())
 
     private fun show() = compose.setContent {
         Material4Theme {
@@ -74,6 +76,7 @@ class HomeTest {
                     remove = { id -> layout = layout.filterWidgets { it != id } },
                     configure = { null }
                 ),
+                extras = extras,
                 icon = { Box {} }
             )
         }
@@ -239,5 +242,69 @@ class HomeTest {
         val context: Context = RuntimeEnvironment.getApplication()
         val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(context.packageName)
         assertEquals(HomeActivity::class.java.name, context.packageManager.queryIntentActivities(home, 0).single().activityInfo.name)
+    }
+
+    @Test
+    fun `arrastar para baixo abre o painel de controles`() {
+        extras = HomeExtras(panel = { androidx.compose.material3.Text("painel") })
+        show()
+        compose.onRoot().performTouchInput { swipe(Offset(width / 2f, height * 0.3f), Offset(width / 2f, height * 0.6f)) }
+        compose.waitForIdle()
+        assertEquals(HomeLayer.Panel, layer)
+        compose.onNodeWithText("painel").assertIsDisplayed()
+    }
+
+    @Test
+    fun `app do sistema nao oferece desinstalar, e os atalhos do app aparecem no menu`() {
+        extras = HomeExtras(systemApps = setOf("app.Mapas"), shortcuts = { listOf(M4IconAction("Ir para casa") { done += "casa" }) })
+        show()
+        compose.onNodeWithContentDescription("Mapas").performTouchInput { longClick() }
+        compose.onNodeWithText("Desinstalar").assertDoesNotExist()
+        compose.onNodeWithText("Ir para casa").performClick()
+        assertEquals(listOf("casa"), done)
+    }
+
+    @Test
+    fun `tocar no relogio cria um alarme`() {
+        extras = HomeExtras(createAlarm = { hour, minute -> done += "$hour:$minute" })
+        layer = HomeLayer.Alarm
+        show()
+        compose.onNodeWithText("Criar no app de relógio").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("7:0"), done)
+        assertEquals(HomeLayer.Home, layer)
+    }
+
+    @Test
+    fun `app desinstalado esvazia no lugar do icone`() {
+        layout = HomeLayout(grid = listOf(HomeApp("app.Mapas")))
+        compose.mainClock.autoAdvance = false
+        extras = HomeExtras(leaving = setOf("app.Mapas"))
+        show()
+        val left = {
+            compose.onNode(androidx.compose.ui.test.hasProgressBarRangeInfo(androidx.compose.ui.semantics.ProgressBarRangeInfo.Indeterminate).not()
+                .and(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.ProgressBarRangeInfo)), useUnmergedTree = true)
+                .fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.ProgressBarRangeInfo].current
+        }
+        compose.mainClock.advanceTimeBy(300)
+        val early = left()
+        compose.mainClock.advanceTimeBy(1500)
+        assertTrue("começa cheio ($early) e acaba vazio (${left()})", early > 0.7f && left() == 0f)
+    }
+
+    @Test
+    fun `aparencia volta igual do que foi guardado, e valores ruins viram os normais`() {
+        val look = HomeLook(Accent.Pink, 6, 1.2f, IconForm.Round, showLabels = false, showDots = false, showClock = false, dim = 0.5f)
+        assertEquals(look, HomeLook.fromJson(look.toJson()))
+        assertEquals(HomeLook(columns = 6), HomeLook.fromJson("""{"accent":"Red","columns":99}"""))
+    }
+
+    @Test
+    fun `mudanca nos ajustes chega na tela inicial aberta`() {
+        val context: Context = RuntimeEnvironment.getApplication()
+        val home = LookStore(context)
+        LookStore(context).save(HomeLook(columns = 5))
+        compose.waitForIdle()
+        assertEquals(5, home.look.value.columns)
     }
 }

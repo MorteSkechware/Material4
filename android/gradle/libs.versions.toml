@@ -5,11 +5,13 @@ composeBom = "2025.12.01"
 activity = "1.12.4"
 lifecycle = "2.10.0"
 coroutines = "1.10.2"
+core = "1.16.0"
 junit = "4.13.2"
 robolectric = "4.16"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
+androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "core" }
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
 androidx-compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }

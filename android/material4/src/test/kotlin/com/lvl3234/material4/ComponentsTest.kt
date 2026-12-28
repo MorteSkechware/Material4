@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertCountEquals
@@ -495,5 +496,76 @@ class ComponentsTest {
             assertEquals("canto reto", true, inside(0, x, y))
             assertEquals("canto redondo", false, inside(999, x, y))
         }
+    }
+
+    @Test
+    fun `anel de hora comeca em cima e gira no sentido do relogio`() {
+        assertEquals(0, dialValue(0f, -10f, 24))
+        assertEquals(6, dialValue(10f, 0f, 24))
+        assertEquals(30, dialValue(0f, 10f, 60))
+        assertEquals(18, dialValue(-10f, 0f, 24))
+        assertEquals("um pouco antes do topo volta ao zero", 0, dialValue(-0.1f, -10f, 24))
+    }
+
+    @Test
+    fun `hora muda pelo anel, e tocar nos minutos troca o que ele muda`() {
+        var time by mutableStateOf(7 to 0)
+        compose.setContent {
+            Material4Theme { M4TimePicker(time.first, time.second, { hour, minute -> time = hour to minute }, Modifier.testTag("hora")) }
+        }
+        compose.onNodeWithTag("hora").performTouchInput { click(Offset(width - 20.dp.toPx(), height / 2f)) }
+        assertEquals(6 to 0, time)
+        compose.onNodeWithContentDescription("Minuto: 00").performClick().assertIsSelected()
+        compose.onNodeWithTag("hora").performTouchInput { click(Offset(width / 2f, height - 20.dp.toPx())) }
+        assertEquals(6 to 30, time)
+    }
+
+    @Test
+    fun `calendario troca de mes, de ano e escolhe o dia`() {
+        var day by mutableStateOf(M4Date(2026, 12, 28))
+        compose.setContent { Material4Theme { M4DatePicker(day, { day = it }) } }
+        compose.onNodeWithContentDescription("Próximo mês").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("2027", substring = true).assertIsDisplayed()
+        compose.onNode(androidx.compose.ui.test.hasContentDescription("31", substring = true)).performClick()
+        assertEquals(M4Date(2027, 1, 31), day)
+        assertEquals(day, M4Date.of(day.toMillis()))
+    }
+
+    @Test
+    fun `abas e escolhas marcam uma so, e filtros marcam varios`() {
+        var tab by mutableStateOf(0)
+        var filters by mutableStateOf(setOf<Int>())
+        compose.setContent {
+            Material4Theme {
+                Column {
+                    M4Tabs(listOf("Um", "Dois"), tab, { tab = it })
+                    M4FilterChips(listOf("Fotos", "Notas"), filters, { filters = if (it in filters) filters - it else filters + it })
+                }
+            }
+        }
+        compose.onNodeWithText("Dois").performClick().assertIsSelected()
+        compose.onNodeWithText("Um").assertIsNotSelected()
+        compose.onNodeWithText("Fotos").performClick().assertIsOn()
+        compose.onNodeWithText("Notas").performClick().assertIsOn()
+        compose.onNodeWithText("Fotos").performClick().assertIsOff()
+        assertEquals(setOf(1), filters)
+    }
+
+    @Test
+    fun `painel de baixo fecha ao tocar fora ou arrastar, mas nao ao tocar nele`() {
+        var closed = 0
+        compose.setContent { Material4Theme { M4Sheet("Opções", { closed++ }) { Box(Modifier.testTag("dentro")) { M4Button("Ok", {}) } } } }
+        compose.onNodeWithText("Opções").performTouchInput { click() }
+        assertEquals(0, closed)
+        compose.onRoot().performTouchInput { click(Offset(width / 2f, 80f)) }
+        assertEquals(1, closed)
+    }
+
+    @Test
+    fun `campo de texto conta o erro ao leitor de tela`() {
+        compose.setContent { Material4Theme { M4TextField("", {}, "Nome", error = "Falta o nome") } }
+        compose.onNodeWithContentDescription("Nome").assert(androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.Error, "Falta o nome"))
+        compose.onNodeWithText("Falta o nome").assertIsDisplayed()
     }
 }

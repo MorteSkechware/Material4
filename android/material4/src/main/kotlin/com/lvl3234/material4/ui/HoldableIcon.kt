@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -72,6 +73,7 @@ private val CardMargin = 12.dp
  * Ícone que afunda de leve ao toque. Ao segurar, ele aparece maior em um cartão logo acima, com o nome
  * e as [actions], uma por linha. Sem espaço acima, o cartão aparece abaixo. Tocar fora ou voltar fecha.
  *
+ * @param moreActions opções lidas só com o cartão aberto, mostradas antes de [actions].
  * @param isDragged fecha o cartão quando o ícone passa a ser arrastado.
  * @param preview desenho mostrado no cartão. Deve ocupar todo o espaço que recebe.
  * @param content o ícone na tela.
@@ -83,6 +85,7 @@ fun HoldableIcon(
     preview: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     actions: List<M4IconAction> = emptyList(),
+    moreActions: @Composable () -> List<M4IconAction> = { emptyList() },
     isDragged: Boolean = false,
     content: @Composable () -> Unit
 ) {
@@ -108,7 +111,7 @@ fun HoldableIcon(
         contentAlignment = Alignment.Center
     ) {
         content()
-        PreviewCard(label, open, actions, preview)
+        PreviewCard(label, open, actions, moreActions, preview)
     }
 }
 
@@ -117,6 +120,7 @@ private fun PreviewCard(
     label: String,
     open: MutableTransitionState<Boolean>,
     actions: List<M4IconAction>,
+    moreActions: @Composable () -> List<M4IconAction>,
     preview: @Composable () -> Unit
 ) {
     AnchoredCard(open, label) {
@@ -129,16 +133,21 @@ private fun PreviewCard(
                 Box(Modifier.size(PreviewSize), propagateMinConstraints = true) { preview() }
                 Text(label, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            if (actions.isNotEmpty()) ActionRows(actions) { open.targetState = false }
+            val more = moreActions()
+            if (more.isNotEmpty()) {
+                ActionRows(more, Modifier.fillMaxWidth()) { open.targetState = false }
+                HorizontalDivider(Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.outline)
+            }
+            if (actions.isNotEmpty()) ActionRows(actions, Modifier.fillMaxWidth()) { open.targetState = false }
         }
     }
 }
 
 /** Opções de um cartão, uma por linha, com o ícone no fim. */
 @Composable
-internal fun ActionRows(actions: List<M4IconAction>, onClose: () -> Unit) {
+internal fun ActionRows(actions: List<M4IconAction>, modifier: Modifier = Modifier.width(IntrinsicSize.Max), onClose: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    Column(Modifier.width(IntrinsicSize.Max).widthIn(min = 200.dp).padding(8.dp)) {
+    Column(modifier.widthIn(min = 200.dp).padding(8.dp)) {
         actions.forEach { action ->
             CompositionLocalProvider(LocalContentColor provides if (action.destructive) colors.errorText else colors.onSurface) {
                 Row(

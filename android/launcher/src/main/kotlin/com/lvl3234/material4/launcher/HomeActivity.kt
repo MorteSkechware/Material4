@@ -4,7 +4,9 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
+import android.provider.AlarmClock
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -12,27 +14,42 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.lvl3234.material4.apps.AppIcon
+import com.lvl3234.material4.apps.AppShortcut
 import com.lvl3234.material4.apps.activeInstalls
 import com.lvl3234.material4.apps.essentialApps
 import com.lvl3234.material4.apps.installedApps
 import com.lvl3234.material4.apps.isDefaultHome
+import com.lvl3234.material4.apps.loadShortcuts
 import com.lvl3234.material4.apps.openApp
 import com.lvl3234.material4.apps.openAppInfo
+import com.lvl3234.material4.apps.openShortcut
 import com.lvl3234.material4.apps.requestHomeIntent
-import com.lvl3234.material4.apps.requestUninstall
 import com.lvl3234.material4.apps.sharedCategory
+import com.lvl3234.material4.apps.systemApps
+import com.lvl3234.material4.apps.uninstallIntent
 import com.lvl3234.material4.dev.DevInspectorSheet
 import com.lvl3234.material4.dev.TokenOverlay
+import com.lvl3234.material4.phone.PhoneControls
+import com.lvl3234.material4.phone.PhoneNotifications
 import com.lvl3234.material4.state.DevModeController
 import com.lvl3234.material4.ui.DockAppItem
+import com.lvl3234.material4.ui.M4IconAction
 import com.lvl3234.material4.ui.Material4Theme
 import com.lvl3234.material4.widgets.HostedWidget
 import com.lvl3234.material4.widgets.M4WidgetHost
@@ -41,6 +58,8 @@ import com.lvl3234.material4.widgets.isReconfigurable
 import com.lvl3234.material4.widgets.loadWidgetGroups
 import com.lvl3234.material4.widgets.needsConfiguration
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class HomeActivity : ComponentActivity() {
@@ -54,6 +73,14 @@ class HomeActivity : ComponentActivity() {
     private val bindWidget = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == RESULT_OK) configureOrPlace(pendingWidget) else cancelWidget()
     }
+    private lateinit var controls: PhoneControls
+    private var notificationsAllowed by mutableStateOf(false)
+
+    /** Apps com a desinstalação pedida. Continuam na tela até ela acabar ou ser cancelada. */
+    private val uninstalling = mutableStateMapOf<String, DockAppItem>()
+    private var leaving by mutableStateOf(emptySet<String>())
+    private var askedToUninstall: String? = null
+    private val uninstall = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { finishUninstall(it.resultCode == RESULT_OK) }
     private val askHome = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { isDefault = isDefaultHome() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -63,21 +90,38 @@ class HomeActivity : ComponentActivity() {
         enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
         store = HomeStore(this) { essentialApps(this) }
         widgetHost = M4WidgetHost(this)
+        controls = PhoneControls(this)
+        val looks = LookStore(this)
+        val system = systemActions()
         pendingWidget = savedInstanceState?.getInt(PENDING_WIDGET) ?: 0
         if (pendingWidget == 0) widgetHost.deleteUnused(store.layout.value.widgets.mapTo(HashSet()) { it.id })
         setContent {
             val tier by DevModeController.tierConfig.collectAsStateWithLifecycle()
             // null enquanto a primeira leitura não termina, para não mostrar "vazio" por engano.
-            val apps by remember { installedApps(this) }.collectAsStateWithLifecycle(null)
+            val installed by remember { installedApps(this) }.collectAsStateWithLifecycle(null)
+            val apps = remember(installed, uninstalling.toMap()) {
+                val missing = uninstalling.values.filter { app -> installed.orEmpty().none { it.packageName == app.packageName } }
+                if (missing.isEmpty()) installed else (installed.orEmpty() + missing).sortedBy { it.label.lowercase() }
+            }
+            val systemApps by produceState(emptySet<String>(), installed) {
+                value = withContext(Dispatchers.IO) { systemApps(this@HomeActivity, installed.orEmpty().map { it.packageName }) }
+            }
+            val look by looks.look.collectAsStateWithLifecycle()
+            val phone by controls.state.collectAsStateWithLifecycle()
+            val notifications by PhoneNotifications.items.collectAsStateWithLifecycle()
+            val unread = remember(notifications, look.showDots) {
+                if (look.showDots) notifications.filter { it.isClearable }.mapTo(HashSet()) { it.packageName } else emptySet()
+            }
             // Virar a tela inicial padrão libera o progresso das instalações, por isso a leitura recomeça.
             val installs by remember(isDefault) { activeInstalls(this) }.collectAsStateWithLifecycle(emptyList())
             val saved by store.layout.collectAsStateWithLifecycle()
             // O que foi desinstalado sai da tela, e de vez na próxima mudança que a pessoa fizer.
             val layout = remember(apps, saved) {
-                val installed = apps.orEmpty().mapTo(HashSet()) { it.packageName }
-                saved.filterPackages { it in installed }.filterWidgets { widgetHost.info(it) != null }
+                val present = apps.orEmpty().mapTo(HashSet()) { it.packageName }
+                saved.filterPackages { it in present }.filterWidgets { widgetHost.info(it) != null }
             }
-            Material4Theme(tier) {
+            Material4Theme(tier, look.accent.color) {
+                val icon = @Composable { app: DockAppItem -> AppIcon(app, corner = look.form.corner) }
                 HomeScreen(
                     apps = apps,
                     layout = layout,
@@ -90,23 +134,88 @@ class HomeActivity : ComponentActivity() {
                     actions = HomeActions(
                         open = { safely { openApp(it) } },
                         info = { safely { openAppInfo(it) } },
-                        uninstall = { safely { requestUninstall(it) } },
+                        uninstall = ::askUninstall,
                         togglePin = { app ->
                             val next = if (app.packageName in layout.packages) layout.remove(app.packageName) else layout.add(app.packageName)
                             if (next != null) store.save(next) else toast(R.string.home_full)
                         },
                         setAsHome = { safely { askHome.launch(requestHomeIntent()) } },
-                        wallpaper = { safely { startActivity(Intent.createChooser(Intent(Intent.ACTION_SET_WALLPAPER), null)) } },
+                        wallpaper = ::pickWallpaper,
                         showFull = { toast(R.string.home_full) },
                         nameFolder = { sharedCategory(this, it) ?: getString(R.string.home_folder) }
                     ),
                     widgets = remember(apps) { widgetSupport(apps) },
-                    icon = { AppIcon(it) }
+                    extras = HomeExtras(
+                        look = look,
+                        leaving = leaving,
+                        systemApps = systemApps,
+                        unread = unread,
+                        shortcuts = { shortcutsOf(it) },
+                        settings = { startActivity(Intent(this, SettingsActivity::class.java)) },
+                        createAlarm = ::createAlarm,
+                        openDay = { day -> safely { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("content://com.android.calendar/time/${day.toMillis()}"))) } },
+                        panel = {
+                            QuickPanel(
+                                phone, controls, notifications, notificationsAllowed, tier, system,
+                                onSettings = { startActivity(Intent(this, SettingsActivity::class.java)) },
+                                onDismiss = { layer = HomeLayer.Home },
+                                onOpen = { if (PhoneNotifications.open(this, it.key)) layer = HomeLayer.Home else showFailed() },
+                                onDismissNotification = PhoneNotifications::dismiss,
+                                onClear = PhoneNotifications::dismissAll
+                            ) { name ->
+                                // Serviços sem ícone na lista de apps não podem ser lidos daqui.
+                                val app = apps.orEmpty().find { it.packageName == name }
+                                if (app != null) icon(app) else Icon(painterResource(R.drawable.ic_bell), null)
+                            }
+                        }
+                    ),
+                    icon = icon
                 )
                 TokenOverlay()
                 DevInspectorSheet(tier)
             }
         }
+    }
+
+    /** Atalhos do app, lidos quando o cartão dele abre. */
+    @Composable
+    private fun shortcutsOf(app: DockAppItem): List<M4IconAction> {
+        val shortcuts by produceState(emptyList<AppShortcut>(), app.packageName) {
+            value = withContext(Dispatchers.IO) { loadShortcuts(this@HomeActivity, app.packageName) }
+        }
+        return shortcuts.map { shortcut ->
+            M4IconAction(shortcut.label, { shortcut.icon?.let { Image(it, null) } }) { safely { openShortcut(shortcut) } }
+        }
+    }
+
+    private fun askUninstall(app: DockAppItem) {
+        // Um pedido de cada vez: a confirmação do Android cobre a tela até a resposta.
+        if (askedToUninstall != null) return
+        askedToUninstall = app.packageName
+        uninstalling[app.packageName] = app
+        if (!safely { uninstall.launch(uninstallIntent(app)) }) finishUninstall(false)
+    }
+
+    private fun finishUninstall(confirmed: Boolean) {
+        val name = askedToUninstall ?: return
+        askedToUninstall = null
+        // Alguns aparelhos devolvem "cancelado" mesmo depois de remover, então vale o que está instalado.
+        val isGone = runCatching { packageManager.getApplicationInfo(name, 0) }.isFailure
+        if (!confirmed && !isGone) {
+            uninstalling.remove(name)
+            return
+        }
+        leaving += name
+        lifecycleScope.launch {
+            delay(LeavingTotalMillis)
+            uninstalling.remove(name)
+            leaving -= name
+        }
+    }
+
+    private fun createAlarm(hour: Int, minute: Int) {
+        val alarm = Intent(AlarmClock.ACTION_SET_ALARM).putExtra(AlarmClock.EXTRA_HOUR, hour).putExtra(AlarmClock.EXTRA_MINUTES, minute)
+        safely { startActivity(alarm) }
     }
 
     private fun widgetSupport(apps: List<DockAppItem>?) = WidgetSupport(
@@ -182,18 +291,22 @@ class HomeActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        controls.start()
         // Um widget com conteúdo grande demais pode falhar aqui. Os outros continuam funcionando.
         runCatching { widgetHost.startListening() }
     }
 
     override fun onStop() {
         super.onStop()
+        controls.stop()
         runCatching { widgetHost.stopListening() }
     }
 
     override fun onResume() {
         super.onResume()
         isDefault = isDefaultHome()
+        controls.refresh()
+        notificationsAllowed = PhoneNotifications.isAllowed(this)
     }
 
     /** O botão Início, com a tela já aberta, fecha a lista, a pasta e o dock. */

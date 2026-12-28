@@ -45,8 +45,6 @@ import com.lvl3234.material4.ui.m4Shape
 import kotlin.math.abs
 import kotlinx.coroutines.delay
 
-internal const val HomeColumns = 4
-
 /** Tempo parado sobre um lugar até os outros itens abrirem espaço. Sem ele, não daria para chegar ao meio e juntar. */
 private const val ReorderDelayMillis = 220L
 
@@ -60,7 +58,8 @@ internal class HomeSlots(
     val panelHeight: Float,
     gap: Float,
     private val dockCount: Int,
-    private val gridCount: Int
+    private val gridCount: Int,
+    private val columns: Int = 4
 ) {
     private val gridBottom = height - panelHeight - gap
     private val gridTop = gridBottom - rows(gridCount) * rowHeight
@@ -69,8 +68,8 @@ internal class HomeSlots(
         val cell = width / dockCount.coerceAtLeast(1)
         Rect(Offset(slot.index * cell, height - panelHeight), Size(cell, panelHeight))
     } else {
-        val cell = width / HomeColumns
-        val corner = Offset(slot.index % HomeColumns * cell, gridTop + slot.index / HomeColumns * rowHeight)
+        val cell = width / columns
+        val corner = Offset(slot.index % columns * cell, gridTop + slot.index / columns * rowHeight)
         Rect(corner, Size(cell, rowHeight))
     }
 
@@ -80,11 +79,13 @@ internal class HomeSlots(
         if (point.y >= height - panelHeight) return HomeSlot(HomeArea.Dock, (x / width * dockCount).toInt())
         if (point.y < gridTop) return HomeSlot(HomeArea.Grid, gridCount)
         val row = ((point.y - gridTop) / rowHeight).toInt().coerceIn(0, (rows(gridCount) - 1).coerceAtLeast(0))
-        return HomeSlot(HomeArea.Grid, (row * HomeColumns + (x / width * HomeColumns).toInt()).coerceAtMost(gridCount))
+        return HomeSlot(HomeArea.Grid, (row * columns + (x / width * columns).toInt()).coerceAtMost(gridCount))
     }
 
+    private fun rows(count: Int) = rows(count, columns)
+
     companion object {
-        fun rows(count: Int) = (count + HomeColumns - 1) / HomeColumns
+        fun rows(count: Int, columns: Int) = (count + columns - 1) / columns
     }
 }
 
@@ -103,6 +104,8 @@ private class Drag(val key: String, start: Offset, val original: HomeLayout) {
 internal fun HomeGrid(
     layout: HomeLayout,
     iconSize: Dp,
+    columns: Int,
+    showLabels: Boolean,
     onLayoutChange: (HomeLayout) -> Unit,
     newFolder: (List<String>) -> HomeFolder,
     modifier: Modifier = Modifier,
@@ -117,8 +120,8 @@ internal fun HomeGrid(
         val density = LocalDensity.current
         val width = constraints.maxWidth.toFloat()
         val panelWidth = maxWidth
-        val labelHeight = with(density) { 18.sp.toDp() } + 14.dp
-        val rows = maxOf(HomeSlots.rows(layout.grid.size), HomeSlots.rows(shown.grid.size))
+        val labelHeight = if (showLabels) with(density) { 18.sp.toDp() } + 14.dp else 14.dp
+        val rows = maxOf(HomeSlots.rows(layout.grid.size, columns), HomeSlots.rows(shown.grid.size, columns))
         // Em telas baixas os ícones diminuem, para todas as fileiras caberem.
         val fitting = (maxHeight - PanelPadding * 2 - Gap - labelHeight * rows) / (rows + 1)
         val size = minOf(iconSize, fitting).coerceAtLeast(28.dp)
@@ -126,7 +129,7 @@ internal fun HomeGrid(
         fun slots(of: HomeLayout) = with(density) {
             HomeSlots(
                 width, constraints.maxHeight.toFloat(), (size + labelHeight).toPx(),
-                (size + PanelPadding * 2).toPx(), Gap.toPx(), of.dock.size, of.grid.size
+                (size + PanelPadding * 2).toPx(), Gap.toPx(), of.dock.size, of.grid.size, columns
             )
         }
 
@@ -233,7 +236,7 @@ internal fun HomeGrid(
                             modifier = with(density) { Modifier.size(bounds.width.toDp(), bounds.height.toDp()) },
                             contentAlignment = if (area == HomeArea.Dock) Alignment.Center else Alignment.TopCenter
                         ) {
-                            cell(item, size, area == HomeArea.Grid && drag?.key != item.key, drag?.key == item.key)
+                            cell(item, size, showLabels && area == HomeArea.Grid && drag?.key != item.key, drag?.key == item.key)
                         }
                     }
                 }

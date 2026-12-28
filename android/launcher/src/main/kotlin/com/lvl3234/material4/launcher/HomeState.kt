@@ -42,4 +42,4 @@ fun List<DockAppItem>.search(query: String): List<DockAppItem> {
 }
 
 private val Accents = Regex("\\p{Mn}+")
-private fun String.plain() = Normalizer.normalize(this, Normalizer.Form.NFD).replace(Accents, "").lowercase()
+internal fun String.plain() = Normalizer.normalize(this, Normalizer.Form.NFD).replace(Accents, "").lowercase()

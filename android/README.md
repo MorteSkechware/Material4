@@ -43,8 +43,9 @@ material4-functions/           Biblioteca de funções (com.lvl3234.material4:fu
   dev/                           Inspetor e painel de cores
   apps/                          Apps instalados, instalações em andamento e tela inicial padrão
   widgets/                       Widgets do Android: lista, permissão e exibição
+  phone/                         Brilho, volumes, Não perturbe, páginas do sistema e notificações
 demo/                          App de demonstração
-launcher/                      Tela inicial (Material 4 Início)
+launcher/                      Tela inicial (Material 4 Início) e Ajustes
 scripts/pack-zip.ps1           Gera o zip do pacote (Windows)
 ```
 
@@ -149,6 +150,14 @@ As ideias do Material 3 Expressive, desenhadas no estilo do Material 4. A aba �
 | `M4NavigationBar`, `M4FloatingToolbar` | Navegação no rodapé e barra flutuante de ferramentas |
 | `M4Slider` | Ajuste em que a própria peça enche |
 | `M4SegmentedList` | Lista em blocos que se arredondam ao toque |
+| `M4TopBar` | Título grande que sobe para a barra ao rolar |
+| `M4Tabs`, `M4SideRail` | Abas com pílula que estica e barra lateral para telas largas |
+| `M4TextField` | Campo cujo contorno acende dando a volta na peça |
+| `M4FilterChips`, `M4ChoiceChips`, `M4ColorChoice` | Filtros, escolha única e amostras de cor |
+| `M4Carousel` | Cartões que encolhem conforme se afastam |
+| `M4DatePicker`, `M4TimePicker` | Calendário e anel de hora |
+| `M4Sheet` | Painel que sobe do rodapé |
+| `M4Tile`, `M4Gauge` | Controle rápido e medidor que enche por dentro e no contorno |
 | `M4MorphShape` | Seis formas orgânicas, também para recortar imagens |
 | `M4ButtonSize` | Três tamanhos para o `M4Button` |
 
@@ -166,6 +175,19 @@ O progresso nunca é uma barra reta: a peça enche por dentro, com a superfície
 O tema, os textos, o painel do inspetor e as superfícies do dock, da cápsula e da gaveta ainda usam a base do Material 3.
 
 Aparelhos com até 4 GB de RAM ou Android anterior ao 12 usam o perfil reduzido: sem desfoque, brilho ou sombras e com até 6 apps visíveis no dock, em vez de 10.
+
+### Controles do aparelho e notificações
+
+`PhoneControls` lê e muda brilho, giro, tempo de tela, volumes, toque, Não perturbe e lanterna. `SystemPage` abre a página do Android para o que um app não pode mudar. O app declara as permissões no manifesto dele:
+
+```xml
+<uses-permission android:name="android.permission.WRITE_SETTINGS" />
+<uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+<uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+<uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+```
+
+Para as notificações, crie uma classe filha de `M4NotificationService`, declare-a como em `launcher/src/main/AndroidManifest.xml` e leia `PhoneNotifications.items`. Em APKs instalados fora de uma loja, o Android 13 e os mais novos podem exigir antes a opção “Permitir configurações restritas”, nas informações do app. Do Android 15 em diante, um app só desliga o Não perturbe que ele mesmo ligou.
 
 ## Créditos
 

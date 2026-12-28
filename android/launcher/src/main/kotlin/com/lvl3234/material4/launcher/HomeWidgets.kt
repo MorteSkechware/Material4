@@ -5,7 +5,6 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,10 +18,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -63,6 +60,7 @@ import com.lvl3234.material4.ui.M4LoadingIndicator
 import com.lvl3234.material4.ui.M4Pill
 import com.lvl3234.material4.ui.M4SearchField
 import com.lvl3234.material4.ui.M4SegmentedList
+import com.lvl3234.material4.ui.M4Sheet
 import com.lvl3234.material4.ui.Material4Tokens
 import com.lvl3234.material4.ui.m4Shape
 import com.lvl3234.material4.widgets.WidgetGroup
@@ -130,44 +128,15 @@ internal fun WidgetStack(widgets: List<HomeWidget>, screenHeight: Dp, support: W
     }
 }
 
-/** Painel que sobe do rodapé. Tocar fora chama [onDismiss]. */
-@Composable
-internal fun BottomPanel(title: String, onDismiss: () -> Unit, content: @Composable () -> Unit) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Material4Tokens.Surface.copy(alpha = 0.45f))
-            .clickable(null, indication = null, onClickLabel = stringResource(R.string.home_close), onClick = onDismiss)
-            .safeDrawingPadding()
-            .padding(12.dp),
-        contentAlignment = Alignment.BottomCenter
-    ) {
-        Surface(
-            // Sem ação: só impede que um toque dentro do painel o feche.
-            modifier = Modifier.widthIn(max = 640.dp).clickable(null, indication = null) {},
-            shape = m4Shape(36.dp),
-            color = Material4Tokens.Surface,
-            contentColor = MaterialTheme.colorScheme.onSurface
-        ) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(
-                    title, Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp).semantics { heading() },
-                    style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis
-                )
-                content()
-            }
-        }
-    }
-}
-
 /** Opções de segurar um espaço vazio. */
 @Composable
-internal fun HomeOptions(onAddWidget: () -> Unit, onWallpaper: () -> Unit, onDismiss: () -> Unit) {
-    BottomPanel(stringResource(R.string.home_options), onDismiss) {
+internal fun HomeOptions(onAddWidget: () -> Unit, onWallpaper: () -> Unit, onSettings: () -> Unit, onDismiss: () -> Unit) {
+    M4Sheet(stringResource(R.string.home_options), onDismiss) {
         M4SegmentedList(
             listOf(
                 row(R.string.home_widget_add, R.drawable.ic_widget, onAddWidget),
-                row(R.string.home_wallpaper, R.drawable.ic_wallpaper, onWallpaper)
+                row(R.string.home_wallpaper, R.drawable.ic_wallpaper, onWallpaper),
+                row(R.string.home_settings, R.drawable.ic_settings, onSettings)
             )
         )
     }
@@ -183,7 +152,7 @@ internal fun WidgetOptions(
     onDismiss: () -> Unit
 ) {
     val configure = support.configure(widget.id)
-    BottomPanel(support.label(widget.id), onDismiss) {
+    M4Sheet(support.label(widget.id), onDismiss) {
         M4ButtonGroup(WidgetSize.entries.map { stringResource(it.label) }, widget.size.ordinal, { onResize(WidgetSize.entries[it]) })
         M4SegmentedList(
             listOfNotNull(

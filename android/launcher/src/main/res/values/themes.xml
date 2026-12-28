@@ -6,4 +6,9 @@
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:colorBackgroundCacheHint">@null</item>
     </style>
+
+    <style name="Theme.Material4Settings" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/settings_background</item>
+    </style>
+    <color name="settings_background">#0E1117</color>
 </resources>

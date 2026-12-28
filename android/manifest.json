@@ -1,6 +1,6 @@
 {
   "name": "Material 4 Dev Upgrade",
-  "version": "3.2.0",
+  "version": "4.0.0",
   "base": "custom-ui-system",
   "targets": {
     "android_min_sdk": 24,
@@ -30,6 +30,9 @@
     "icon_hold_preview": true,
     "expressive_components": true,
     "separate_functions_library": true,
-    "home_launcher": true
+    "home_launcher": true,
+    "phone_settings": true,
+    "quick_panel": true,
+    "phone_notifications": true
   }
 }

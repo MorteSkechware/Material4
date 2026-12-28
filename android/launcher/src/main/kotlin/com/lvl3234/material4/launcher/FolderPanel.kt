@@ -78,7 +78,7 @@ internal fun FolderPanel(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 FolderName(folder, startRenaming, onRename)
                 LazyVerticalGrid(
-                    columns = GridCells.Fixed(HomeColumns),
+                    columns = GridCells.Fixed(4),
                     modifier = Modifier.heightIn(max = 480.dp),
                     contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(20.dp)

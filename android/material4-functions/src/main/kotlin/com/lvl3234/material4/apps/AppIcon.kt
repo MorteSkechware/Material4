@@ -21,9 +21,12 @@ import kotlinx.coroutines.withContext
 /** Ícones já lidos, para rolar uma lista sem ler tudo de novo. */
 private val Cache = LruCache<String, ImageBitmap>(200)
 
-/** Ícone do app no recorte do Material 4, igual para todos. Ocupa todo o espaço recebido, que deve ser quadrado. */
+/**
+ * Ícone do app no recorte do Material 4, igual para todos. Ocupa todo o espaço recebido, que deve ser quadrado.
+ * [corner] é o raio dos cantos, em parte da largura.
+ */
 @Composable
-fun AppIcon(app: DockAppItem, modifier: Modifier = Modifier) {
+fun AppIcon(app: DockAppItem, modifier: Modifier = Modifier, corner: Float = 0.29f) {
     val context = LocalContext.current
     val sizePx = with(LocalDensity.current) { 80.dp.roundToPx() }
     val bitmap by produceState(Cache[app.packageName], app.packageName) {
@@ -33,6 +36,6 @@ fun AppIcon(app: DockAppItem, modifier: Modifier = Modifier) {
         }
     }
     BoxWithConstraints(modifier) {
-        bitmap?.let { Image(it, contentDescription = null, Modifier.fillMaxSize().clip(m4Shape(maxWidth * 0.29f))) }
+        bitmap?.let { Image(it, contentDescription = null, Modifier.fillMaxSize().clip(m4Shape(maxWidth * corner))) }
     }
 }

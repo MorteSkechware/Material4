@@ -2,6 +2,7 @@ package com.lvl3234.material4.apps
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -40,11 +41,19 @@ fun Context.openAppInfo(app: DockAppItem) =
     startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", app.packageName, null)))
 
 /**
- * Abre a confirmação do sistema para desinstalar o app.
- * O app que chama precisa declarar a permissão `REQUEST_DELETE_PACKAGES`.
+ * Confirmação do sistema para desinstalar o app. Aberta com `startActivityForResult`, devolve `RESULT_OK` só depois
+ * de o app sair. O app que chama precisa declarar a permissão `REQUEST_DELETE_PACKAGES`.
  */
-fun Context.requestUninstall(app: DockAppItem) =
-    startActivity(Intent(Intent.ACTION_DELETE, Uri.fromParts("package", app.packageName, null)))
+fun uninstallIntent(app: DockAppItem): Intent =
+    Intent(Intent.ACTION_DELETE, Uri.fromParts("package", app.packageName, null)).putExtra(Intent.EXTRA_RETURN_RESULT, true)
+
+/** Abre a confirmação do sistema para desinstalar o app, sem esperar o resultado. */
+fun Context.requestUninstall(app: DockAppItem) = startActivity(uninstallIntent(app))
+
+/** Apps que vieram com o aparelho e por isso não podem ser desinstalados. Chame fora da thread principal. */
+fun systemApps(context: Context, packages: List<String>): Set<String> = packages.filterTo(HashSet()) { name ->
+    runCatching { context.packageManager.getApplicationInfo(name, 0).flags and ApplicationInfo.FLAG_SYSTEM != 0 }.getOrDefault(false)
+}
 
 /**
  * Ícone quadrado e sem recorte, para quem desenha aplicar a sua forma, ou null se o app foi removido.

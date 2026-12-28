@@ -26,13 +26,34 @@ O app **Material 4 Início** substitui a tela inicial do celular:
 - Segure e arraste para mudar de lugar. Solte um app no meio de outro para criar uma pasta.
 - Segure um espaço vazio para adicionar widgets ou mudar o papel de parede. Os widgets ficam em uma pilha embaixo do relógio: deslize para o lado para trocar, e segure um deles para mudar o tamanho ou remover.
 - O botão verde abre o dock circular com os apps fixados, inclusive os das pastas.
-- Instalações em andamento aparecem com o ícone do app enchendo, do Android 10 em diante.
+- Arraste para baixo para abrir o painel, com controles rápidos, brilho, volume e notificações.
+- Toque na hora para criar um alarme e na data para ver o calendário.
+- Instalações em andamento aparecem com o ícone do app enchendo, do Android 10 em diante. Ao desinstalar, o ícone esvazia em vermelho.
 
 Instale, abra e toque em “Usar como tela inicial”. Para voltar à anterior, abra as configurações do Android, busque por “app de início” e escolha a outra. Cabem até 20 apps ou pastas, e as pastas não têm limite de apps. Ainda não há apps do perfil de trabalho.
 
 ![Tela com pastas, app sendo solto sobre outro, opções da pasta e pasta aberta](docs/img/pastas.png)
 
 ![Pilha de widgets, opções da tela, opções de um widget e lista de widgets, com exemplos](docs/img/widgets.png)
+
+### Ajustes
+
+![Lista de ajustes com medidores de bateria, espaço e memória; aparência da tela inicial; controles de tela; painel com controles e notificações](docs/img/ajustes.png)
+
+O app **Ajustes Material 4** vem junto. Ele muda a cor, a forma, o tamanho e as colunas dos ícones, e controla brilho, giro, tempo de tela, volumes, toque e Não perturbe. Para o resto, abre a página certa do Android.
+
+Algumas partes precisam de uma permissão, pedida na página **Permissões**:
+
+| Permissão | Para quê |
+| --- | --- |
+| Tela inicial padrão | Atalhos dos apps ao segurar o ícone e progresso das instalações |
+| Modificar configurações | Brilho, giro, tempo de tela e sons ao tocar |
+| Acesso a Não perturbe | Não perturbe e modo silencioso |
+| Acesso a notificações | Notificações no painel e pontos nos ícones |
+
+As notificações ficam só na memória do aparelho, e o app não tem permissão de internet.
+
+**O que nenhum app comum pode fazer:** trocar a barra de status, o painel rápido do Android, a tela de bloqueio ou o app Configurações, nem ligar o Wi-Fi, o Bluetooth, os dados móveis e o modo avião. Esses itens abrem a página do Android.
 
 ## O que torna o Material 4 diferente
 
@@ -50,10 +71,11 @@ Instale, abra e toque em “Usar como tela inicial”. Para voltar à anterior, 
 | Grupo | Peças |
 | --- | --- |
 | Ações | `M4Button`, `M4GhostButton`, `M4IconButton`, `M4ButtonGroup`, `M4SplitButton`, `M4FabMenu` |
-| Navegação | `M4NavigationBar`, `M4FloatingToolbar`, `M4Drawer`, `M4GhostDrawer`, `RotaryAppDockSheet` |
-| Progresso | `AppIconProgress`, `AndroidHeadProgress`, `Material4UpgradeProgress`, `ProgressCaption`, `M4LoadingIndicator` |
-| Avisos | `NotificationCapsule`, `M4ConfirmDialog`, `M4MessageDialog` |
-| Controles e listas | `M4Switch`, `M4Slider`, `M4SegmentedList` |
+| Navegação | `M4TopBar`, `M4Tabs`, `M4NavigationBar`, `M4SideRail`, `M4FloatingToolbar`, `M4Drawer`, `M4GhostDrawer`, `RotaryAppDockSheet` |
+| Progresso | `AppIconProgress`, `AndroidHeadProgress`, `Material4UpgradeProgress`, `M4Gauge`, `ProgressCaption`, `M4LoadingIndicator` |
+| Avisos | `NotificationCapsule`, `M4ConfirmDialog`, `M4MessageDialog`, `M4Sheet` |
+| Controles e listas | `M4Switch`, `M4Slider`, `M4Tile`, `M4SegmentedList`, `M4Carousel` |
+| Campos e escolhas | `M4TextField`, `M4SearchField`, `M4FilterChips`, `M4ChoiceChips`, `M4ColorChoice`, `M4DatePicker`, `M4TimePicker` |
 | Formas | `M4MorphShape`, `m4Shape`, `M4Pill` |
 
 ### Segurar um ícone
@@ -75,7 +97,7 @@ São duas bibliotecas, e você escolhe quanto quer usar:
 | Biblioteca | O que traz |
 | --- | --- |
 | `com.lvl3234.material4:materiais` | Só o visual: tema, botões, progresso, notificação, dock, busca e as outras peças |
-| `com.lvl3234.material4:funcoes` | Modo dev, tile, inspetor, lista de apps, instalações, widgets e tela inicial. Já inclui os materiais |
+| `com.lvl3234.material4:funcoes` | Modo dev, tile, inspetor, lista de apps, instalações, widgets, tela inicial, controles do aparelho e notificações. Já inclui os materiais |
 
 Elas ainda não estão em um repositório público. Gere os pacotes com `./gradlew publishAllPublicationsToPacoteRepository`, dentro de `android/`, e copie `android/build/maven` para o seu projeto:
 
@@ -86,7 +108,7 @@ dependencyResolutionManagement {
 }
 
 // build.gradle.kts do app
-dependencies { implementation("com.lvl3234.material4:materiais:3.2.0") }
+dependencies { implementation("com.lvl3234.material4:materiais:4.0.0") }
 ```
 
 Depois, envolva a tela com o tema:
@@ -129,8 +151,7 @@ cd android
 
 ## Situação
 
-- O módulo Android está na versão 3.2.0, com testes automáticos.
-- Próximas peças: barra do topo, campo de texto, filtros, abas, carrossel, data e hora.
+- O módulo Android está na versão 4.0.0, com testes automáticos.
 - A versão web está em revisão e ainda não faz parte da branch principal.
 
 ## Créditos

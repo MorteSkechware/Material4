@@ -127,7 +127,7 @@ fun M4FloatingToolbar(
 }
 
 @Composable
-private fun BarIcon(item: M4Item, color: Color) {
+internal fun BarIcon(item: M4Item, color: Color) {
     val tint by animateColorAsState(color, Material4Tokens.effects(), label = "m4_bar_tint")
     CompositionLocalProvider(LocalContentColor provides tint) {
         Box(Modifier.size(24.dp), propagateMinConstraints = true) { item.icon() }

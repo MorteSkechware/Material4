@@ -9,6 +9,7 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -92,9 +93,15 @@ private val Emphasized = Typography().run {
     )
 }
 
+/** @param accent cor de destaque. Precisa ser clara, porque os textos sobre ela são escuros. Vermelho já significa apagar. */
 @Composable
-fun Material4Theme(tierConfig: DeviceTierConfig = rememberDeviceTier(), content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = DarkNeon, typography = Emphasized) {
+fun Material4Theme(
+    tierConfig: DeviceTierConfig = rememberDeviceTier(),
+    accent: Color = Material4Tokens.Primary,
+    content: @Composable () -> Unit
+) {
+    val colors = remember(accent) { DarkNeon.copy(primary = accent) }
+    MaterialTheme(colorScheme = colors, typography = Emphasized) {
         CompositionLocalProvider(LocalM4Glow provides tierConfig.enableBlur, content = content)
     }
 }
