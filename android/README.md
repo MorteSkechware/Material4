@@ -42,6 +42,7 @@ material4-functions/           Biblioteca de funções (com.lvl3234.material4:fu
   systemui/                      Tile das Configurações rápidas
   dev/                           Inspetor e painel de cores
   apps/                          Apps instalados, instalações em andamento e tela inicial padrão
+  widgets/                       Widgets do Android: lista, permissão e exibição
 demo/                          App de demonstração
 launcher/                      Tela inicial (Material 4 Início)
 scripts/pack-zip.ps1           Gera o zip do pacote (Windows)

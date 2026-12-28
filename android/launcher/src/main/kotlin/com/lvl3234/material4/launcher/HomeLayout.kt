@@ -26,10 +26,14 @@ data class HomeFolder(val id: String, val name: String, override val packages: L
 enum class HomeArea(val capacity: Int) { Dock(4), Grid(16) }
 
 /**
- * Organização da tela inicial: o painel de baixo e a grade acima dele.
+ * Organização da tela inicial: o painel de baixo, a grade acima dele e a pilha de widgets.
  * As mudanças devolvem uma cópia; as que podem não caber devolvem null.
  */
-data class HomeLayout(val dock: List<HomeItem> = emptyList(), val grid: List<HomeItem> = emptyList()) {
+data class HomeLayout(
+    val dock: List<HomeItem> = emptyList(),
+    val grid: List<HomeItem> = emptyList(),
+    val widgets: List<HomeWidget> = emptyList()
+) {
     val items get() = dock + grid
     val packages get() = items.flatMap { it.packages }
 
@@ -42,7 +46,7 @@ data class HomeLayout(val dock: List<HomeItem> = emptyList(), val grid: List<Hom
     private fun with(area: HomeArea, items: List<HomeItem>) = if (area == HomeArea.Dock) copy(dock = items) else copy(grid = items)
 
     /** Troca cada item pelo resultado de [change]; null tira o item. */
-    private fun mapItems(change: (HomeItem) -> HomeItem?) = HomeLayout(dock.mapNotNull(change), grid.mapNotNull(change))
+    private fun mapItems(change: (HomeItem) -> HomeItem?) = copy(dock = dock.mapNotNull(change), grid = grid.mapNotNull(change))
 
     /** Só com os pacotes aceitos por [keep]. Uma pasta com um app só vira esse app. */
     fun filterPackages(keep: (String) -> Boolean) = mapItems { item ->
@@ -103,13 +107,28 @@ data class HomeLayout(val dock: List<HomeItem> = emptyList(), val grid: List<Hom
         return folder.packages.drop(1).fold(first as HomeLayout?) { layout, name -> layout?.add(name) }
     }
 
-    fun toJson(): String = JSONObject().put("dock", dock.toJson()).put("grid", grid.toJson()).toString()
+    fun resizeWidget(id: Int, size: WidgetSize) = copy(widgets = widgets.map { if (it.id == id) it.copy(size = size) else it })
+
+    fun filterWidgets(keep: (Int) -> Boolean) = copy(widgets = widgets.filter { keep(it.id) })
+
+    fun toJson(): String = JSONObject()
+        .put("dock", dock.toJson())
+        .put("grid", grid.toJson())
+        .put("widgets", JSONArray(widgets.map { JSONObject().put("id", it.id).put("size", it.size.name) }))
+        .toString()
 
     companion object {
         /** Do formato antigo, uma lista só: os quatro primeiros ficavam no painel. */
         fun of(packages: List<String>) = packages.map(::HomeApp).let { HomeLayout(it.take(HomeArea.Dock.capacity), it.drop(HomeArea.Dock.capacity)) }
 
-        fun fromJson(json: String): HomeLayout = JSONObject(json).let { HomeLayout(it.getJSONArray("dock").toItems(), it.getJSONArray("grid").toItems()) }
+        fun fromJson(json: String): HomeLayout = JSONObject(json).let {
+            // A 3.1.0 ainda não tinha widgets.
+            HomeLayout(it.getJSONArray("dock").toItems(), it.getJSONArray("grid").toItems(), it.optJSONArray("widgets")?.toWidgets().orEmpty())
+        }
+
+        private fun JSONArray.toWidgets() = (0 until length()).map(::getJSONObject).map { item ->
+            HomeWidget(item.getInt("id"), WidgetSize.entries.find { it.name == item.optString("size") } ?: WidgetSize.Medium)
+        }
 
         private fun List<HomeItem>.toJson() = JSONArray(map { item ->
             when (item) {

@@ -1,13 +1,17 @@
 package com.lvl3234.material4.launcher
 
-import android.content.Intent
 import android.content.Context
+import android.content.Intent
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
@@ -19,6 +23,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
+import androidx.compose.ui.test.swipeLeft
 import com.lvl3234.material4.ui.DeviceTierConfig
 import com.lvl3234.material4.ui.DockAppItem
 import com.lvl3234.material4.ui.Material4Theme
@@ -55,8 +60,19 @@ class HomeTest {
                     uninstall = { done += "desinstalar ${it.label}" },
                     togglePin = { layout = layout.add(it.packageName)!! },
                     setAsHome = { done += "tela inicial" },
+                    wallpaper = { done += "papel de parede" },
                     showFull = { done += "cheia" },
                     nameFolder = { "Pasta" }
+                ),
+                widgets = WidgetSupport(
+                    view = { id, onLongClick ->
+                        Box(Modifier.semantics { contentDescription = "widget $id" }.combinedClickable(onLongClick = onLongClick) { done += "toque $id" })
+                    },
+                    label = { "Clima" },
+                    groups = { emptyList() },
+                    add = {},
+                    remove = { id -> layout = layout.filterWidgets { it != id } },
+                    configure = { null }
                 ),
                 icon = { Box {} }
             )
@@ -163,6 +179,44 @@ class HomeTest {
         drag("Música", Offset(300f, 700f))
         assertEquals(listOf("app.Agenda", "app.Mapas"), layout.dock.flatMap { it.packages })
         assertEquals(listOf(HomeApp("app.Música")), layout.grid)
+    }
+
+    @Test
+    fun `segurar um espaco vazio mostra as opcoes da tela`() {
+        show()
+        compose.onRoot().performTouchInput { longClick(Offset(width / 2f, height * 0.5f)) }
+        compose.onNodeWithText("Papel de parede").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("papel de parede"), done)
+        assertEquals(HomeLayer.Home, layer)
+
+        compose.onRoot().performTouchInput { longClick(Offset(width / 2f, height * 0.5f)) }
+        compose.onNodeWithText("Adicionar widget").performClick()
+        compose.waitForIdle()
+        assertEquals(HomeLayer.Widgets, layer)
+        compose.onNodeWithText("Nenhum widget encontrado").assertIsDisplayed()
+    }
+
+    @Test
+    fun `pilha troca de widget ao deslizar, muda de tamanho e remove`() {
+        layout = layout.copy(widgets = listOf(HomeWidget(7, WidgetSize.Small), HomeWidget(8, WidgetSize.Medium)))
+        show()
+        compose.onNodeWithContentDescription("widget 7").assertIsDisplayed().performClick()
+        assertEquals(listOf("toque 7"), done)
+        compose.onNodeWithContentDescription("widget 7").performTouchInput { swipeLeft() }
+        compose.waitForIdle()
+        val before = compose.onNodeWithContentDescription("widget 8").assertIsDisplayed().fetchSemanticsNode().size.height
+
+        compose.onNodeWithContentDescription("widget 8").performTouchInput { longClick() }
+        compose.onNodeWithText("Grande").performClick()
+        compose.waitForIdle()
+        assertEquals(WidgetSize.Large, layout.widgets[1].size)
+        assertTrue(compose.onNodeWithContentDescription("widget 8").fetchSemanticsNode().size.height > before)
+
+        compose.onNodeWithText("Remover widget").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(7), layout.widgets.map { it.id })
+        compose.onNodeWithContentDescription("widget 7").assertIsDisplayed()
     }
 
     @Test

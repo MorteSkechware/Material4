@@ -1,6 +1,7 @@
 package com.lvl3234.material4.launcher
 
 import android.content.Context
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -76,6 +77,7 @@ class HomeLayoutTest {
         assertEquals(listOf("b4"), store.layout.value.grid.names())
 
         val changed = store.layout.value.merge("b4", "b1", ::folder).rename("1", "Jogos, \"favoritos\"")
+            .copy(widgets = listOf(HomeWidget(3, WidgetSize.Large)))
         store.save(changed)
         assertEquals(changed, HomeStore(context).layout.value)
     }
@@ -89,5 +91,21 @@ class HomeLayoutTest {
         }
         assertEquals("espaço vazio é o fim", 6, slots.at(androidx.compose.ui.geometry.Offset(390f, 650f)).index)
         assertEquals(6, slots.at(androidx.compose.ui.geometry.Offset(10f, 20f)).index)
+    }
+
+    @Test
+    fun `mudar os apps nao mexe nos widgets, e a 3_1_0 e lida sem eles`() {
+        val layout = layout(6).copy(widgets = listOf(HomeWidget(1, WidgetSize.Small), HomeWidget(2, WidgetSize.Small)))
+        val changed = layout.move("a5", HomeArea.Dock, 0).merge("a4", "a1", ::folder).remove("a2").resizeWidget(2, WidgetSize.Large)
+        assertEquals(listOf(WidgetSize.Small, WidgetSize.Large), changed.widgets.map { it.size })
+        assertEquals(listOf(2), changed.filterWidgets { it == 2 }.widgets.map { it.id })
+        assertEquals(emptyList<HomeWidget>(), HomeLayout.fromJson("""{"dock":["a0"],"grid":[]}""").widgets)
+    }
+
+    @Test
+    fun `widget novo comeca no menor tamanho em que cabe`() {
+        assertEquals(WidgetSize.Small, WidgetSize.fitting(100.dp, 800.dp))
+        assertEquals(WidgetSize.Medium, WidgetSize.fitting(150.dp, 800.dp))
+        assertEquals(WidgetSize.Large, WidgetSize.fitting(900.dp, 800.dp))
     }
 }

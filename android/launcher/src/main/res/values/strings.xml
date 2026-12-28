@@ -19,6 +19,17 @@
     <string name="home_move_before">Mover para antes</string>
     <string name="home_move_after">Mover para depois</string>
     <string name="home_full">A tela inicial está cheia. Junte apps em uma pasta.</string>
+    <string name="home_options">Tela inicial</string>
+    <string name="home_close">Fechar</string>
+    <string name="home_wallpaper">Papel de parede</string>
+    <string name="home_widget_add">Adicionar widget</string>
+    <string name="home_widget_remove">Remover widget</string>
+    <string name="home_widget_configure">Ajustar widget</string>
+    <string name="home_widget_search">Buscar widgets pelo app</string>
+    <string name="home_widget_none">Nenhum widget encontrado</string>
+    <string name="home_widget_small">Pequeno</string>
+    <string name="home_widget_medium">Médio</string>
+    <string name="home_widget_large">Grande</string>
     <string name="home_info">Informações</string>
     <string name="home_uninstall">Desinstalar</string>
     <string name="home_installing">Instalando %1$s</string>

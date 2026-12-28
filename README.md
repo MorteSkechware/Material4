@@ -24,12 +24,15 @@ O app **Material 4 Início** substitui a tela inicial do celular:
 - Arraste para cima, ou toque na busca, para ver todos os apps e buscar.
 - Segure um app para abrir, fixar na tela inicial, ver as informações ou desinstalar.
 - Segure e arraste para mudar de lugar. Solte um app no meio de outro para criar uma pasta.
+- Segure um espaço vazio para adicionar widgets ou mudar o papel de parede. Os widgets ficam em uma pilha embaixo do relógio: deslize para o lado para trocar, e segure um deles para mudar o tamanho ou remover.
 - O botão verde abre o dock circular com os apps fixados, inclusive os das pastas.
 - Instalações em andamento aparecem com o ícone do app enchendo, do Android 10 em diante.
 
-Instale, abra e toque em “Usar como tela inicial”. Para voltar à anterior, abra as configurações do Android, busque por “app de início” e escolha a outra. Cabem até 20 apps ou pastas, e as pastas não têm limite de apps. Ainda não há widgets nem apps do perfil de trabalho.
+Instale, abra e toque em “Usar como tela inicial”. Para voltar à anterior, abra as configurações do Android, busque por “app de início” e escolha a outra. Cabem até 20 apps ou pastas, e as pastas não têm limite de apps. Ainda não há apps do perfil de trabalho.
 
 ![Tela com pastas, app sendo solto sobre outro, opções da pasta e pasta aberta](docs/img/pastas.png)
+
+![Pilha de widgets, opções da tela, opções de um widget e lista de widgets, com exemplos](docs/img/widgets.png)
 
 ## O que torna o Material 4 diferente
 
@@ -72,7 +75,7 @@ São duas bibliotecas, e você escolhe quanto quer usar:
 | Biblioteca | O que traz |
 | --- | --- |
 | `com.lvl3234.material4:materiais` | Só o visual: tema, botões, progresso, notificação, dock, busca e as outras peças |
-| `com.lvl3234.material4:funcoes` | Modo dev, tile, inspetor, lista de apps, instalações e tela inicial. Já inclui os materiais |
+| `com.lvl3234.material4:funcoes` | Modo dev, tile, inspetor, lista de apps, instalações, widgets e tela inicial. Já inclui os materiais |
 
 Elas ainda não estão em um repositório público. Gere os pacotes com `./gradlew publishAllPublicationsToPacoteRepository`, dentro de `android/`, e copie `android/build/maven` para o seu projeto:
 
@@ -83,7 +86,7 @@ dependencyResolutionManagement {
 }
 
 // build.gradle.kts do app
-dependencies { implementation("com.lvl3234.material4:materiais:3.1.0") }
+dependencies { implementation("com.lvl3234.material4:materiais:3.2.0") }
 ```
 
 Depois, envolva a tela com o tema:
@@ -126,7 +129,7 @@ cd android
 
 ## Situação
 
-- O módulo Android está na versão 3.1.0, com testes automáticos.
+- O módulo Android está na versão 3.2.0, com testes automáticos.
 - Próximas peças: barra do topo, campo de texto, filtros, abas, carrossel, data e hora.
 - A versão web está em revisão e ainda não faz parte da branch principal.
 

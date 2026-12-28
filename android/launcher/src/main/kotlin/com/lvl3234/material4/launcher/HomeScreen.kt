@@ -3,6 +3,7 @@ package com.lvl3234.material4.launcher
 import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -10,8 +11,10 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,6 +48,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -62,6 +66,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -87,7 +92,7 @@ import java.util.Date
 import java.util.UUID
 import kotlinx.coroutines.delay
 
-enum class HomeLayer { Home, Apps, Dock, Folder }
+enum class HomeLayer { Home, Apps, Dock, Folder, Options, WidgetOptions, Widgets }
 
 @Immutable
 class HomeActions(
@@ -96,6 +101,7 @@ class HomeActions(
     val uninstall: (DockAppItem) -> Unit,
     val togglePin: (DockAppItem) -> Unit,
     val setAsHome: () -> Unit,
+    val wallpaper: () -> Unit,
     /** Avisa que não cabe mais nada na tela inicial. */
     val showFull: () -> Unit,
     /** Nome sugerido para uma pasta nova com esses pacotes. */
@@ -104,7 +110,7 @@ class HomeActions(
 
 /**
  * Tela inicial sobre o papel de parede: relógio, instalações em andamento, apps fixados e busca.
- * Segurar e arrastar um app organiza a tela e cria pastas. Arrastar para cima abre a lista de apps.
+ * Segurar e arrastar um app organiza a tela e cria pastas. Segurar um espaço vazio mostra as opções da tela. Arrastar para cima abre a lista de apps.
  *
  * @param apps null enquanto a lista ainda está sendo lida.
  * @param layout só com apps que estão em [apps].
@@ -120,12 +126,14 @@ fun HomeScreen(
     layer: HomeLayer,
     onLayerChange: (HomeLayer) -> Unit,
     actions: HomeActions,
+    widgets: WidgetSupport,
     icon: @Composable (DockAppItem) -> Unit
 ) {
     val byPackage = remember(apps) { apps.orEmpty().associateBy { it.packageName } }
     val pinned = remember(layout) { layout.packages.toSet() }
     var folderId by rememberSaveable { mutableStateOf<String?>(null) }
     var renaming by remember { mutableStateOf(false) }
+    var widgetId by rememberSaveable { mutableIntStateOf(0) }
     val looks = actionLooks()
 
     fun openFolder(folder: HomeFolder, rename: Boolean = false) {
@@ -133,6 +141,7 @@ fun HomeScreen(
         renaming = rename
         onLayerChange(HomeLayer.Folder)
     }
+    val showOptions by rememberUpdatedState { onLayerChange(HomeLayer.Options) }
     val openApps by rememberUpdatedState { onLayerChange(HomeLayer.Apps) }
 
     // Na tela inicial, voltar não leva a lugar nenhum.
@@ -142,6 +151,7 @@ fun HomeScreen(
         Modifier
             .fillMaxSize()
             .background(Brush.verticalGradient(0f to Scrim.copy(alpha = 0.45f), 0.35f to Color.Transparent, 0.6f to Color.Transparent, 1f to Scrim.copy(alpha = 0.6f)))
+            .pointerInput(Unit) { detectTapGestures(onLongPress = { showOptions() }) }
             .pointerInput(Unit) {
                 var dragged = 0f
                 detectVerticalDragGestures(
@@ -151,9 +161,10 @@ fun HomeScreen(
             }
     ) {
         val iconSize = iconSize(maxWidth, HomeColumns)
-        // Sai de cena com a lista ou o dock abertos, para nada aparecer por baixo nem ser lido em voz alta duas vezes.
+        val screenHeight = maxHeight
+        // Continua à vista só atrás dos painéis de opções. Sai de cena com a lista ou o dock abertos, para nada aparecer por baixo nem ser lido em voz alta duas vezes.
         AnimatedVisibility(
-            visible = layer == HomeLayer.Home,
+            visible = layer == HomeLayer.Home || layer == HomeLayer.Options || layer == HomeLayer.WidgetOptions,
             enter = fadeIn(Material4Tokens.effects()) + scaleIn(Material4Tokens.motion(), initialScale = 0.94f),
             exit = fadeOut(Material4Tokens.effects()) + scaleOut(Material4Tokens.effects(), targetScale = 0.94f)
         ) {
@@ -162,7 +173,10 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 16.dp).padding(top = 32.dp, bottom = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Clock()
+                    Clock(onLongClick = { onLayerChange(HomeLayer.Options) })
+                    if (layout.widgets.isNotEmpty()) {
+                        WidgetStack(layout.widgets, screenHeight, widgets) { widgetId = it.id; onLayerChange(HomeLayer.WidgetOptions) }
+                    }
                     if (!isDefault) SetAsHome(actions.setAsHome)
                     installs.firstOrNull()?.let { Install(it) }
                     if (apps != null && layout.items.isEmpty()) {
@@ -238,6 +252,34 @@ fun HomeScreen(
             }
         }
 
+        AnimatedVisibility(
+            visible = layer == HomeLayer.Widgets,
+            enter = slideInVertically(Material4Tokens.motion()) { it } + fadeIn(Material4Tokens.effects()),
+            exit = slideOutVertically(Material4Tokens.effects()) { it } + fadeOut(Material4Tokens.effects())
+        ) {
+            WidgetPicker(widgets, icon)
+        }
+
+        val panel = if (layer == HomeLayer.Options || layer == HomeLayer.WidgetOptions) layer else null
+        AnimatedContent(
+            targetState = panel,
+            transitionSpec = {
+                (slideInVertically(Material4Tokens.motion()) { it / 2 } + fadeIn(Material4Tokens.effects())) togetherWith
+                    (slideOutVertically(Material4Tokens.effects()) { it / 2 } + fadeOut(Material4Tokens.effects()))
+            },
+            label = "home_panel"
+        ) { shown ->
+            val addWidget = { onLayerChange(HomeLayer.Widgets) }
+            val close = { onLayerChange(HomeLayer.Home) }
+            when (shown) {
+                HomeLayer.Options -> HomeOptions(addWidget, { close(); actions.wallpaper() }, close)
+                HomeLayer.WidgetOptions -> layout.widgets.find { it.id == widgetId }?.let { widget ->
+                    WidgetOptions(widget, widgets, { onLayoutChange(layout.resizeWidget(widget.id, it)) }, addWidget, close)
+                }
+                else -> {}
+            }
+        }
+
         RotaryAppDockSheet(
             visible = layer == HomeLayer.Dock,
             apps = remember(apps, layout) { apps.orEmpty().pick(layout.packages) },
@@ -283,7 +325,7 @@ private fun SearchBar(onSearch: () -> Unit, onDock: () -> Unit) {
 }
 
 @Composable
-private fun Clock() {
+private fun Clock(onLongClick: () -> Unit) {
     val context = LocalContext.current
     val now by produceState(Date()) {
         while (true) {
@@ -293,7 +335,9 @@ private fun Clock() {
     }
     val locale = LocalConfiguration.current.locales[0]
     val date = remember(locale) { SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale) }
-    Column(Modifier.padding(horizontal = 12.dp)) {
+    val options = stringResource(R.string.home_options)
+    // Segurar o espaço vazio não existe para o leitor de tela, então o relógio oferece o mesmo.
+    Column(Modifier.semantics(mergeDescendants = true) { onLongClick(options) { onLongClick(); true } }.padding(horizontal = 12.dp)) {
         Text(
             DateFormat.getTimeFormat(context).format(now),
             style = MaterialTheme.typography.displayLarge.copy(fontSize = 84.sp, lineHeight = 88.sp)
@@ -345,7 +389,7 @@ private fun AppList(
     val looks = actionLooks()
     var query by remember { mutableStateOf("") }
     val found = remember(apps, query) { apps.search(query) }
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)) {
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f), contentColor = MaterialTheme.colorScheme.onSurface) {
         Column(Modifier.statusBarsPadding().imePadding().padding(top = 16.dp)) {
             M4SearchField(
                 value = query,
